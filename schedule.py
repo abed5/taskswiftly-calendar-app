@@ -1,0 +1,20 @@
+from datetime import datetime, timedelta
+def insert_event(task, startTime, endTime,serv, cal_ID, timeZone, description = ''):
+    event_result = serv.events().insert(calendarId=cal_ID,
+           body={
+               "summary": task,
+               "description": description,
+               "start": {"dateTime": startTime, "timeZone": timeZone},
+               "end": {"dateTime": endTime, "timeZone": timeZone},
+               #"colorId": "11",
+           }
+        ).execute()
+    #print("created event")
+    #print("summary: ", event_result['summary'])
+
+def insert_event_helper(task, date, starting_time, length_of_task, service, calendar, timezone, description = ''):
+    hour = int(starting_time[0:2])
+    minute = int(starting_time[3:5])
+    date_time = datetime(date.year, date.month, date.day, hour, minute)
+    insert_event(task, date_time.isoformat(), (date_time + timedelta(minutes = length_of_task)).isoformat(), \
+            service, calendar, timezone, description='')
