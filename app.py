@@ -10,26 +10,62 @@ app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test.db'
 db = SQLAlchemy(app)
 
+class Todo(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    content = db.Column(db.String(200), nullable=False)
+    scheduled = db.Column(db.Integer)
+
+    def __repr__(self):
+        return '<Task %r>' % self.id
+
 @app.route('/', methods=["POST", "GET"])
 def index():
     
     if request.method == 'POST':
-        service = cs.get_calendar_service()
+        db.create_all()
         form_content = request.form
+        task_content = form_content['task1']
+        print(task_content)
+        new_task = Todo(content=task_content, scheduled = 0)
+        print(new_task)
+
+        db.session.add(new_task)
+        db.session.commit()
+        try:
+            db.session.add(new_task)
+            db.session.commit()
+        except:
+            return 'There was an issue adding unscheduled task to database.'
+        tasks = Todo.query.all()
+
+        service = cs.get_calendar_service()
+        calendar_list = service.calendarList().list(pageToken=None).execute()
+        
         if form_content['calendar-name'] and form_content['starting-time'] \
             and form_content['time-length'] and form_content['task1']:
             date = datetime.today()
             timezone = "Africa/Nairobi"
             task = form_content['task1']
             sc.insert_event_helper(task, date, form_content['starting-time'], int(form_content['time-length']), service, form_content['calendar-name'],timezone)
-            return 'Success Scheduling Task'
+            
+            added_task = Todo.query.all()[-1]
+            added_task.scheduled = 1
+            try:
+                db.session.commit()
+            except:
+                return 'There was an issue updating your task'
+
+            return render_template('index.html', calendar_list=calendar_list, added_task=added_task)
         else:
             return 'There was an error Scheduling your Task.'
             #return redirect('/')
     else:
         service = cs.get_calendar_service()
         calendar_list = service.calendarList().list(pageToken=None).execute()
-        return render_template('index.html', calendar_list=calendar_list)
+
+        tasks = Todo.query.all()
+        added_task = Todo.query.all()[-1]
+        return render_template('index.html', calendar_list=calendar_list, added_task=added_task)
     """ 
     cal_list = ''
     for i in calendar_list['items']:
