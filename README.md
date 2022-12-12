@@ -1,2 +1,12 @@
 # automating-google-calendar
 Flask webapp of automating google calendar
+
+# version
+prototype-1.0
+
+# features
+-   List all available Calendars
+–	Task
+–	Time length of task
+–	Starting time
+
