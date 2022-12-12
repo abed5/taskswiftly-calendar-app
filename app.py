@@ -40,7 +40,7 @@ def index():
 
         service = cs.get_calendar_service()
         calendar_list = service.calendarList().list(pageToken=None).execute()
-        
+
         if form_content['calendar-name'] and form_content['starting-time'] \
             and form_content['time-length'] and form_content['task1']:
             date = datetime.today()
@@ -57,8 +57,8 @@ def index():
 
             return render_template('index.html', calendar_list=calendar_list, added_task=added_task)
         else:
-            return 'There was an error Scheduling your Task.'
-            #return redirect('/')
+            #return 'There was an error Scheduling your Task.'
+            return redirect('/')
     else:
         service = cs.get_calendar_service()
         calendar_list = service.calendarList().list(pageToken=None).execute()

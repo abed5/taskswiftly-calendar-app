@@ -28,7 +28,18 @@
             <br>
             <h2>Task</h2>
             <ol style="list-style-type:none;" name="list-of-tasks" id="list-of-tasks">
-                <li><input type="text" name="task1" value="{{ added_task.content }}"></li>
+                <li>
+                    <div class="task">
+                        <div>
+                            <input type="text" name="task1" value="{{ added_task.content }}">
+                        </div>
+                        <div>
+                            {% if added_task.scheduled == 1 %}
+                            <h6>&#x2713;</h6>
+                            {% endif %}
+                        </div>
+                    </div> 
+                </li>  
             </ol>
             <br>
             <input type="submit" value="Schedule Task">
