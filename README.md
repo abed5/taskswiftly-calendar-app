@@ -5,8 +5,10 @@ Flask webapp of automating google calendar
 prototype-1.0
 
 # features
--   List all available Calendars
-–	Task
-–	Time length of task
-–	Starting time
+- List all available Calendars
+- Task
+– Time length of task
+– Starting time
+- Date(today)
+- Schedule button  
 

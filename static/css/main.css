@@ -6,3 +6,7 @@ h6 {
 div.task {
     display: flex;
 }
+
+#time-length{
+    width: 65px ;
+}

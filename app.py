@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 
 import cal_setup as cs
 import schedule as sc
+import calendarlist_filter as cf
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test.db'
@@ -39,7 +40,11 @@ def index():
         tasks = Todo.query.all()
 
         service = cs.get_calendar_service()
-        calendar_list = service.calendarList().list(pageToken=None).execute()
+        calendar_list = cf.all_calendars(service)
+        primarycalendar = cf.primary_calendar(service)
+        writablecalendars = cf.writer_owner_calendars(calendar_list)
+        readercalendars = cf.reader_calendars(calendar_list)
+        primary_and_writablecalendars = [primarycalendar] + [i for i in writablecalendars if i != primarycalendar]
 
         if form_content['calendar-name'] and form_content['starting-time'] \
             and form_content['time-length'] and form_content['task1']:
@@ -55,17 +60,20 @@ def index():
             except:
                 return 'There was an issue updating your task'
 
-            return render_template('index.html', calendar_list=calendar_list, added_task=added_task)
+            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task)
         else:
             #return 'There was an error Scheduling your Task.'
             return redirect('/')
     else:
         service = cs.get_calendar_service()
-        calendar_list = service.calendarList().list(pageToken=None).execute()
-
+        calendar_list = cf.all_calendars(service)
+        primarycalendar = cf.primary_calendar(service)
+        writablecalendars = cf.writer_owner_calendars(calendar_list)
+        readercalendars = cf.reader_calendars(calendar_list)
+        primary_and_writablecalendars = [primarycalendar] + [i for i in writablecalendars if i != primarycalendar]
         tasks = Todo.query.all()
         added_task = Todo.query.all()[-1]
-        return render_template('index.html', calendar_list=calendar_list, added_task=added_task)
+        return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task)
     """ 
     cal_list = ''
     for i in calendar_list['items']:

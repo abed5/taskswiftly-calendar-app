@@ -12,8 +12,11 @@
         <form action="/" method="POST">
             <label for="calendar-name">Choose a calendar</label>
             <select name="calendar-name" id="calendar-name">
-                {% for calendar in calendar_list['items'] %}
-                    <option>{{ calendar['summary'] }}</option>
+                {% for calendar in primary_and_writablecalendars %}
+                    <option>{{ calendar }}</option>
+                {% endfor %}
+                {% for calendar in readercalendars %}
+                    <option disabled>{{ calendar }}</option>
                 {% endfor %}
             </select>
             <br>
