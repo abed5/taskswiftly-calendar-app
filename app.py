@@ -21,14 +21,12 @@ class Todo(db.Model):
 
 @app.route('/', methods=["POST", "GET"])
 def index():
-    
+    error = None
     if request.method == 'POST':
         db.create_all()
         form_content = request.form
         task_content = form_content['task1']
-        print(task_content)
         new_task = Todo(content=task_content, scheduled = 0)
-        print(new_task)
 
         db.session.add(new_task)
         db.session.commit()
@@ -45,9 +43,9 @@ def index():
         writablecalendars = cf.writer_owner_calendars(calendar_list)
         readercalendars = cf.reader_calendars(calendar_list)
         primary_and_writablecalendars = [primarycalendar] + [i for i in writablecalendars if i != primarycalendar]
-
+        added_task = ''
         if form_content['calendar-name'] and form_content['starting-time'] \
-            and form_content['time-length'] and form_content['task1']:
+            and form_content['time-length']:
             date = datetime.today()
             timezone = "Africa/Nairobi"
             task = form_content['task1']
@@ -60,10 +58,15 @@ def index():
             except:
                 return 'There was an issue updating your task'
 
-            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task)
-        else:
-            #return 'There was an error Scheduling your Task.'
-            return redirect('/')
+            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task, error=error)
+        elif form_content['starting-time'] =='' or form_content['time-length'] =='':
+            error = {}
+            if form_content['starting-time'] == '':
+                error['starting-time'] = 'Please enter starting time.'
+            if form_content['time-length'] =='':
+                error['time-length'] = 'Please enter time length.'
+            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task, error=error)
+            #return redirect('/')
     else:
         service = cs.get_calendar_service()
         calendar_list = cf.all_calendars(service)
@@ -73,7 +76,7 @@ def index():
         primary_and_writablecalendars = [primarycalendar] + [i for i in writablecalendars if i != primarycalendar]
         tasks = Todo.query.all()
         added_task = Todo.query.all()[-1]
-        return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task)
+        return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task, error=error)
     """ 
     cal_list = ''
     for i in calendar_list['items']:
@@ -84,7 +87,7 @@ def index():
         print (calendar_list_entry['summary'])
     """
 
-    
+
     
 
 

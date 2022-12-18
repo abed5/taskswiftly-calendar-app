@@ -25,9 +25,15 @@
             <br>
             <label for="time-length">Time length of task</label>
             <input type="number" name="time-length" id="time-length" placeholder="minutes" min="1" max="60">
+            {% if error['time-length'] %}
+                <p class="error-warning">{{ error['time-length'] }}</p>
+            {% endif %}
             <br>
             <label for="starting-time">Starting time</label>
             <input type="time" name="starting-time" id="starting-time">
+            {% if error['starting-time'] %}
+                <p class="error-warning">{{ error['starting-time'] }}</p>
+            {% endif %}
             <br>
             <h2>Task</h2>
             <ol style="list-style-type:none;" name="list-of-tasks" id="list-of-tasks">

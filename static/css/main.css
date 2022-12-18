@@ -10,3 +10,7 @@ div.task {
 #time-length{
     width: 65px ;
 }
+
+.error-warning{
+    color: red;
+}
