@@ -43,11 +43,10 @@ def index():
         writablecalendars = cf.writer_owner_calendars(calendar_list)
         readercalendars = cf.reader_calendars(calendar_list)
         primary_and_writablecalendars = [primarycalendar] + [i for i in writablecalendars if i != primarycalendar]
-        added_task = ''
         if form_content['calendar-name'] and form_content['starting-time'] \
             and form_content['time-length']:
             date = datetime.today()
-            timezone = "Africa/Nairobi"
+            timezone = [calendar['timeZone'] for calendar in calendar_list if calendar['summary'] == form_content['calendar-name']][0]
             task = form_content['task1']
             sc.insert_event_helper(task, date, form_content['starting-time'], int(form_content['time-length']), service, form_content['calendar-name'],timezone)
             
@@ -60,6 +59,7 @@ def index():
 
             return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task, error=error)
         elif form_content['starting-time'] =='' or form_content['time-length'] =='':
+            added_task = Todo.query.all()[-1]
             error = {}
             if form_content['starting-time'] == '':
                 error['starting-time'] = 'Please enter starting time.'
