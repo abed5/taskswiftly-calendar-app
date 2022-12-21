@@ -2,7 +2,7 @@
 Flask webapp of automating google calendar
 
 # version
-prototype-1.0
+prototype-1.5
 
 # features
 - List all available Calendars
@@ -11,4 +11,4 @@ prototype-1.0
 – Starting time
 - Date(today)
 - Schedule button  
-
+- Form submission errors
