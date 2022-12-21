@@ -68,6 +68,7 @@ def index():
             return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task, error=error)
             #return redirect('/')
     else:
+        db.create_all()
         service = cs.get_calendar_service()
         calendar_list = cf.all_calendars(service)
         primarycalendar = cf.primary_calendar(service)
