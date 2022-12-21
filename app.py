@@ -8,13 +8,15 @@ import schedule as sc
 import calendarlist_filter as cf
 
 app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test.db'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test_1.db'
 db = SQLAlchemy(app)
 
 class Todo(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     content = db.Column(db.String(200), nullable=False)
     scheduled = db.Column(db.Integer)
+    event_id = db.Column(db.String(200))
+    calendar_name = db.Column(db.String(200))
 
     def __repr__(self):
         return '<Task %r>' % self.id
@@ -48,10 +50,11 @@ def index():
             date = datetime.today()
             timezone = [calendar['timeZone'] for calendar in calendar_list if calendar['summary'] == form_content['calendar-name']][0]
             task = form_content['task1']
-            sc.insert_event_helper(task, date, form_content['starting-time'], int(form_content['time-length']), service, form_content['calendar-name'],timezone)
-            
+            event_id = sc.insert_event_helper(task, date, form_content['starting-time'], int(form_content['time-length']), service, form_content['calendar-name'],timezone)
             added_task = Todo.query.all()[-1]
             added_task.scheduled = 1
+            added_task.calendar_name = form_content['calendar-name']
+            added_task.event_id = event_id
             try:
                 db.session.commit()
             except:
@@ -88,8 +91,29 @@ def index():
         print (calendar_list_entry['summary'])
     """
 
+@app.route('/unscheduletask', methods=["POST", "GET"])
+def unschedule_task():
+    print(request.method)
+    last_task = Todo.query.all()[-1]
+    event_id = last_task.event_id
+    calendar_name = last_task.calendar_name
+    # Delete the event
+    service = cs.get_calendar_service()
+    try:
+        service.events().delete(
+            calendarId=calendar_name,
+            eventId=event_id,
+        ).execute()
+    except googleapiclient.errors.HttpError:
+        return "Failed to unschedule task"
 
-    
+    last_task.scheduled = 0
+    try:
+        db.session.commit()
+    except:
+        return 'There was an issue updating your task in the database'
+    #return 'task unscheduled ' + event_id
+    return redirect('/')
 
 
 if __name__ == "__main__":

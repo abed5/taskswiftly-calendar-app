@@ -14,3 +14,7 @@ div.task {
 .error-warning{
     color: red;
 }
+
+.schedule-btns{
+    display: flex;
+}

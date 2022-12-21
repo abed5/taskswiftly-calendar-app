@@ -9,6 +9,7 @@ def insert_event(task, startTime, endTime,serv, cal_ID, timeZone, description = 
                #"colorId": "11",
            }
         ).execute()
+    return event_result['id']
     #print("created event")
     #print("summary: ", event_result['summary'])
 
@@ -16,5 +17,6 @@ def insert_event_helper(task, date, starting_time, length_of_task, service, cale
     hour = int(starting_time[0:2])
     minute = int(starting_time[3:5])
     date_time = datetime(date.year, date.month, date.day, hour, minute)
-    insert_event(task, date_time.isoformat(), (date_time + timedelta(minutes = length_of_task)).isoformat(), \
+    event_id = insert_event(task, date_time.isoformat(), (date_time + timedelta(minutes = length_of_task)).isoformat(), \
             service, calendar, timezone, description='')
+    return event_id
