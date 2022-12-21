@@ -2,7 +2,7 @@
 Flask webapp of automating google calendar
 
 # version
-prototype-1.5
+prototype-1.6
 
 # features
 - List all available Calendars
