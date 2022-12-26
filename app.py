@@ -8,7 +8,7 @@ import schedule as sc
 import calendarlist_filter as cf
 
 app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test_1.db'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test_2.db'
 db = SQLAlchemy(app)
 
 class Todo(db.Model):
@@ -17,7 +17,7 @@ class Todo(db.Model):
     scheduled = db.Column(db.Integer)
     event_id = db.Column(db.String(200))
     calendar_name = db.Column(db.String(200))
-
+    completed = db.Column(db.Integer)
     def __repr__(self):
         return '<Task %r>' % self.id
 
@@ -51,27 +51,29 @@ def index():
             timezone = [calendar['timeZone'] for calendar in calendar_list if calendar['summary'] == form_content['calendar-name']][0]
             task = form_content['task1']
             event_id = sc.insert_event_helper(task, date, form_content['starting-time'], int(form_content['time-length']), service, form_content['calendar-name'],timezone)
-            added_task = Todo.query.all()[-1]
+            all_tasks = Todo.query.all()
+            added_task = all_tasks[-1]
             added_task.scheduled = 1
             added_task.calendar_name = form_content['calendar-name']
             added_task.event_id = event_id
+            added_task.completed = 0
             try:
                 db.session.commit()
             except:
                 return 'There was an issue updating your task'
-
-            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task, error=error)
+            all_tasks = Todo.query.all()
+            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task, tasks=all_tasks, error=error)
         elif form_content['starting-time'] =='' or form_content['time-length'] =='':
-            added_task = Todo.query.all()[-1]
+            all_tasks = Todo.query.all()
+            added_task = all_tasks[-1]
             error = {}
             if form_content['starting-time'] == '':
                 error['starting-time'] = 'Please enter starting time.'
             if form_content['time-length'] =='':
                 error['time-length'] = 'Please enter time length.'
-            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task, error=error)
+            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task, tasks=all_tasks, error=error)
             #return redirect('/')
     else:
-        db.create_all()
         service = cs.get_calendar_service()
         calendar_list = cf.all_calendars(service)
         primarycalendar = cf.primary_calendar(service)
@@ -79,21 +81,14 @@ def index():
         readercalendars = cf.reader_calendars(calendar_list)
         primary_and_writablecalendars = [primarycalendar] + [i for i in writablecalendars if i != primarycalendar]
         tasks = Todo.query.all()
-        added_task = Todo.query.all()[-1]
-        return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task, error=error)
-    """ 
-    cal_list = ''
-    for i in calendar_list['items']:
-        cal_list += '<h1>' + i['summary'] + '</h1>'
-    return cal_list
-    
-    for calendar_list_entry in calendar_list['items']:
-        print (calendar_list_entry['summary'])
-    """
+        try:
+            added_task = Todo.query.all()[-1]
+        except:
+            added_task = ''
+        return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task, tasks=tasks, error=error)
 
 @app.route('/unscheduletask', methods=["POST", "GET"])
 def unschedule_task():
-    print(request.method)
     last_task = Todo.query.all()[-1]
     event_id = last_task.event_id
     calendar_name = last_task.calendar_name
@@ -115,6 +110,15 @@ def unschedule_task():
     #return 'task unscheduled ' + event_id
     return redirect('/')
 
+@app.route('/completetask/<int:id>')
+def complete_task(id):
+    task = Todo.query.get_or_404(id)
+    task.completed = 1
+    try:
+        db.session.commit()
+    except:
+        return 'There was an issue updating your task in the database'
+    return redirect('/')
 
 if __name__ == "__main__":
     app.run(debug=True)

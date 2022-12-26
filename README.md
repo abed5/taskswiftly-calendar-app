@@ -2,7 +2,7 @@
 Flask webapp of automating google calendar
 
 # version
-prototype-1.6
+prototype-1.7
 
 # features
 - List all available Calendars
@@ -13,3 +13,4 @@ prototype-1.6
 - Schedule button  
 - Form submission errors
 - Unschedule button
+- todo list checkbox

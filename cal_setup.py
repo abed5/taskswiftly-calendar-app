@@ -25,7 +25,6 @@ def get_calendar_service():
             encrypted = f.read()
         fernet = Fernet(key)
         original = fernet.decrypt(encrypted)
-        print(original)
         with open('auth.json', 'wb') as file:
             file.write(original)
 

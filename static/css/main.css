@@ -1,3 +1,7 @@
+div.page {
+    display: flex;
+}
+
 h6 {
     margin-top: 5px;
     margin-left: 5px;
@@ -5,6 +9,19 @@ h6 {
 
 div.task {
     display: flex;
+}
+
+#vertical-line{
+    content: "";
+    background-color: #000;
+    /*position: absolute;*/
+    width: 2px;
+    height: inherit;
+    top: 10px;
+    left: 50%;
+    display: block;
+    margin-left: 10px;
+    margin-right: 10px;
 }
 
 #time-length{
@@ -16,5 +33,13 @@ div.task {
 }
 
 .schedule-btns{
+    display: flex;
+}
+
+#calendar-name {
+    width: 160px;
+}
+
+.todo-list-item {
     display: flex;
 }
