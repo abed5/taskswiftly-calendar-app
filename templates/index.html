@@ -37,20 +37,16 @@
                 {% endif %}
                 <br>
                 <h3>Task</h3>
-                <ol style="list-style-type:none;" name="list-of-tasks" id="list-of-tasks">
-                    <li>
-                        <div class="task">
-                            <div>
-                                <input type="text" name="task1" placeholder="untitled" value="{{ added_task.content }}">
-                            </div>
-                            <div>
-                                {% if added_task.scheduled == 1 %}
-                                <h6>&#x2713;</h6>
-                                {% endif %}
-                            </div>
-                        </div> 
-                    </li>  
-                </ol>
+                <div class="task">
+                    <div>
+                        <input type="text" name="task1" placeholder="untitled" value="{{ added_task.content }}">
+                    </div>
+                    <div>
+                        {% if added_task.scheduled == 1 %}
+                        <h6>&#x2713;</h6>
+                        {% endif %}
+                    </div>
+                </div> 
                 <br>
                 <div class="schedule-btns">
                     <div><input type="submit" value="Schedule Task"></div>
