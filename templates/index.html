@@ -63,7 +63,7 @@
         <div id="vertical-line"></div>
         <div class="to-do-list">
             <h2>To-do list</h2>
-            {% for task in tasks if task.completed == 0%}
+            {% for task in tasks if task.completed == 0 and task.scheduled == 1 %}
                 <div class="todo-list-item" id="{{task.id}}">
                     <div>
                         <input type="checkbox" onclick="location.href='/completetask/{{task.id}}'">
