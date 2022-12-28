@@ -36,10 +36,21 @@
                     <p class="error-warning">{{ error['starting-time'] }}</p>
                 {% endif %}
                 <br>
-                <h3>Task</h3>
+                <div id="task-title">
+                    <div id="task-title-1">
+                        <h4>Task</h4>
+                    </div>
+                    <div id="task-title-2">
+                        <h4>Number of Tasks</h4>
+                    </div>
+                </div>
+                
                 <div class="task">
                     <div>
-                        <input type="text" name="task1" placeholder="untitled" value="{{ added_task.content }}">
+                        <input type="text" name="task1" id="task1-text" placeholder="untitled" value="{{ added_task.content }}">
+                    </div>
+                    <div>
+                        <input type="text" name="number-of-task1" id="task1-number" placeholder="1" value="{{ added_task.number_of_tasks }}">
                     </div>
                     <div>
                         {% if added_task.scheduled == 1 %}
@@ -47,10 +58,15 @@
                         {% endif %}
                     </div>
                 </div> 
+                <div>
+                    {% if error['number-of-tasks'] %}
+                        <p class="error-warning">{{ error['number-of-tasks'] }}</p>
+                    {% endif %}
+                </div>
                 <br>
                 <div class="schedule-btns">
                     <div><input type="submit" value="Schedule Task"></div>
-                    <div><a href="/unscheduletask"><input type="button" value="Unschedule Task"></a></div>
+                    <div><a href="/unscheduletask"><input type="button" value="Unschedule Tasks"></a></div>
                 </div>
                 
                 

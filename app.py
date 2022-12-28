@@ -8,18 +8,24 @@ import schedule as sc
 import calendarlist_filter as cf
 
 app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test_2.db'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test_4.db'
 db = SQLAlchemy(app)
 
 class Todo(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     content = db.Column(db.String(200), nullable=False)
     scheduled = db.Column(db.Integer)
-    event_id = db.Column(db.String(200))
     calendar_name = db.Column(db.String(200))
     completed = db.Column(db.Integer)
+    number_of_tasks = db.Column(db.Integer)
     def __repr__(self):
         return '<Task %r>' % self.id
+
+class EventIds(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    task_id = db.Column(db.Integer)
+    event_id = db.Column(db.String(200))
+    scheduled = db.Column(db.Integer)
 
 @app.route('/', methods=["POST", "GET"])
 def index():
@@ -29,9 +35,6 @@ def index():
         form_content = request.form
         task_content = form_content['task1']
         new_task = Todo(content=task_content, scheduled = 0)
-
-        db.session.add(new_task)
-        db.session.commit()
         try:
             db.session.add(new_task)
             db.session.commit()
@@ -45,25 +48,47 @@ def index():
         writablecalendars = cf.writer_owner_calendars(calendar_list)
         readercalendars = cf.reader_calendars(calendar_list)
         primary_and_writablecalendars = [primarycalendar] + [i for i in writablecalendars if i != primarycalendar]
+        number_of_tasks = ''
+        if form_content['number-of-task1']:
+            try:
+                number_of_tasks = int(form_content['number-of-task1'])
+            except:
+                pass
+
         if form_content['calendar-name'] and form_content['starting-time'] \
-            and form_content['time-length']:
+            and form_content['time-length'] and number_of_tasks > 0:
             date = datetime.today()
             timezone = [calendar['timeZone'] for calendar in calendar_list if calendar['summary'] == form_content['calendar-name']][0]
-            task = form_content['task1']
-            event_id = sc.insert_event_helper(task, date, form_content['starting-time'], int(form_content['time-length']), service, form_content['calendar-name'],timezone)
+            tasks = [form_content['task1']]*number_of_tasks
+            event_ids = sc.create_events(service, form_content['calendar-name'], tasks, int(form_content['time-length']), form_content['starting-time'], \
+                date, timezone)
+            
             all_tasks = Todo.query.all()
             added_task = all_tasks[-1]
+
+            #Todo table update
             added_task.scheduled = 1
             added_task.calendar_name = form_content['calendar-name']
-            added_task.event_id = event_id
             added_task.completed = 0
+            added_task.number_of_tasks = number_of_tasks
+
+            #EventIds table update
+            for i in event_ids:    
+                new_task = EventIds(task_id=added_task.id, event_id = i, scheduled = 1)
+                try:
+                    db.session.add(new_task)
+                except:
+                    return 'There was an issue adding unscheduled task to database.'
+            
             try:
                 db.session.commit()
             except:
                 return 'There was an issue updating your task'
-            all_tasks = Todo.query.all()
-            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task, tasks=all_tasks, error=error)
-        elif form_content['starting-time'] =='' or form_content['time-length'] =='':
+            
+            all_todo_tasks = Todo.query.all()
+            all_event_tasks = EventIds.query.all()
+            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task, all_todo_tasks=all_todo_tasks, all_event_tasks = all_event_tasks, error=error)
+        elif form_content['starting-time'] =='' or form_content['time-length'] =='' or number_of_tasks < 1:
             all_tasks = Todo.query.all()
             added_task = all_tasks[-1]
             error = {}
@@ -71,6 +96,8 @@ def index():
                 error['starting-time'] = 'Please enter starting time.'
             if form_content['time-length'] =='':
                 error['time-length'] = 'Please enter time length.'
+            if number_of_tasks < 1:
+                error['number-of-tasks'] = 'Please enter a positive number of tasks'
             return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task, tasks=all_tasks, error=error)
             #return redirect('/')
     else:
