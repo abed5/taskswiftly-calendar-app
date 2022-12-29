@@ -8,7 +8,7 @@ import schedule as sc
 import calendarlist_filter as cf
 
 app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test_4.db'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test_5.db'
 db = SQLAlchemy(app)
 
 class Todo(db.Model):
@@ -24,8 +24,8 @@ class Todo(db.Model):
 @app.route('/', methods=["POST", "GET"])
 def index():
     error = None
+    db.create_all()
     if request.method == 'POST':
-        db.create_all()
         form_content = request.form
         service = cs.get_calendar_service()
         calendar_list = cf.all_calendars(service)
@@ -34,15 +34,18 @@ def index():
         readercalendars = cf.reader_calendars(calendar_list)
         primary_and_writablecalendars = [primarycalendar] + [i for i in writablecalendars if i != primarycalendar]
         number_of_tasks = ''
-        if form_content['number-of-task1']:
+    
+        if form_content['numberoftask1'] != '':
             try:
-                number_of_tasks = int(form_content['number-of-task1'])
+                number_of_tasks = int(form_content['numberoftask1'])
                 if number_of_tasks > 0:
                     pass
                 else:
                     number_of_tasks = ''
             except:
                 pass
+        else:
+            number_of_tasks = 1
 
         if form_content['calendar-name'] and form_content['starting-time'] \
             and form_content['time-length'] and number_of_tasks != '':
@@ -64,18 +67,18 @@ def index():
             except:
                 return 'There was an issue updating your task'
 
-            all_tasks = Todo.query.all()
-            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks = all_tasks, error=error)
+            all_tasks = Todo.query.all()[::-1]
+            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks = all_tasks, success_flag=1, error=error)
         elif form_content['starting-time'] =='' or form_content['time-length'] =='' or number_of_tasks == '':
-            all_tasks = Todo.query.all()
             error = {}
             if form_content['starting-time'] == '':
                 error['starting-time'] = 'Please enter starting time.'
             if form_content['time-length'] =='':
                 error['time-length'] = 'Please enter time length.'
-            if number_of_tasks < 1:
+            if number_of_tasks == '':
                 error['number-of-tasks'] = 'Please enter a positive number of tasks'
-            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks=all_tasks, error=error, success_flag=1)
+            all_tasks = Todo.query.all()[::-1]
+            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks=all_tasks, error=error)
 
     else:
         service = cs.get_calendar_service()
@@ -84,7 +87,7 @@ def index():
         writablecalendars = cf.writer_owner_calendars(calendar_list)
         readercalendars = cf.reader_calendars(calendar_list)
         primary_and_writablecalendars = [primarycalendar] + [i for i in writablecalendars if i != primarycalendar]
-        all_tasks = Todo.query.all()
+        all_tasks = Todo.query.all()[::-1]
         return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks=all_tasks, error=error)
 
 @app.route('/unscheduletask', methods=["POST", "GET"])
