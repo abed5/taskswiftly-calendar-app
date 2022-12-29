@@ -65,10 +65,9 @@ def index():
                 return 'There was an issue updating your task'
 
             all_tasks = Todo.query.all()
-            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task, all_todo_tasks=all_todo_tasks, all_event_tasks = all_event_tasks, error=error)
+            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks = all_tasks, error=error)
         elif form_content['starting-time'] =='' or form_content['time-length'] =='' or number_of_tasks == '':
             all_tasks = Todo.query.all()
-            added_task = all_tasks[-1]
             error = {}
             if form_content['starting-time'] == '':
                 error['starting-time'] = 'Please enter starting time.'
@@ -76,8 +75,8 @@ def index():
                 error['time-length'] = 'Please enter time length.'
             if number_of_tasks < 1:
                 error['number-of-tasks'] = 'Please enter a positive number of tasks'
-            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task, tasks=all_tasks, error=error)
-            #return redirect('/')
+            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks=all_tasks, error=error)
+
     else:
         service = cs.get_calendar_service()
         calendar_list = cf.all_calendars(service)
@@ -85,12 +84,8 @@ def index():
         writablecalendars = cf.writer_owner_calendars(calendar_list)
         readercalendars = cf.reader_calendars(calendar_list)
         primary_and_writablecalendars = [primarycalendar] + [i for i in writablecalendars if i != primarycalendar]
-        tasks = Todo.query.all()
-        try:
-            added_task = Todo.query.all()[-1]
-        except:
-            added_task = ''
-        return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task, tasks=tasks, error=error)
+        all_tasks = Todo.query.all()
+        return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks=all_tasks, error=error)
 
 @app.route('/unscheduletask', methods=["POST", "GET"])
 def unschedule_task():
