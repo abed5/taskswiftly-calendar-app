@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block body %}
+    <h3>Completed Tasks</h3>
+    <h4>Count: {{count}}</h4>
+    {% for task in tasks %}
+        <div>
+            {{ task.content }}
+        </div>
+    {% endfor %}
+{% endblock %}

@@ -3,17 +3,20 @@ from flask import Flask, render_template, url_for, request, redirect
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime, timedelta
 
+import googleapiclient, json
+
 import cal_setup as cs
 import schedule as sc
 import calendarlist_filter as cf
 
 app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test_5.db'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test_6.db'
 db = SQLAlchemy(app)
 
 class Todo(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    event_id = db.Column(db.Integer)
+    event_id = db.Column(db.String(200))
+    task_content_group_id = db.Column(db.String(200))
     content = db.Column(db.String(200), nullable=False)
     scheduled = db.Column(db.Integer)
     calendar_name = db.Column(db.String(200))
@@ -22,7 +25,7 @@ class Todo(db.Model):
         return '<Task %r>' % self.id
 
 @app.route('/', methods=["POST", "GET"])
-def index():
+def home():
     error = None
     db.create_all()
     if request.method == 'POST':
@@ -54,9 +57,8 @@ def index():
             tasks = [form_content['task1']]*number_of_tasks
             event_ids = sc.create_events(service, form_content['calendar-name'], tasks, int(form_content['time-length']), form_content['starting-time'], \
                 date, timezone)
-            
             for i in event_ids:    
-                new_task = Todo(event_id = i, content = form_content['task1'], scheduled = 1, calendar_name = form_content['calendar-name'], completed = 0)
+                new_task = Todo(event_id = i, task_content_group_id = event_ids[0], content = form_content['task1'], scheduled = 1, calendar_name = form_content['calendar-name'], completed = 0)
                 try:
                     db.session.add(new_task)
                 except:
@@ -68,7 +70,7 @@ def index():
                 return 'There was an issue updating your task'
 
             all_tasks = Todo.query.all()[::-1]
-            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks = all_tasks, success_flag=1, error=error)
+            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks = all_tasks, success_flag=1, group_id = event_ids[0], error=error)
         elif form_content['starting-time'] =='' or form_content['time-length'] =='' or number_of_tasks == '':
             error = {}
             if form_content['starting-time'] == '':
@@ -90,27 +92,38 @@ def index():
         all_tasks = Todo.query.all()[::-1]
         return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks=all_tasks, error=error)
 
-@app.route('/unscheduletask', methods=["POST", "GET"])
-def unschedule_task():
-    last_task = Todo.query.all()[-1]
-    event_id = last_task.event_id
-    calendar_name = last_task.calendar_name
-    # Delete the event
-    service = cs.get_calendar_service()
+@app.route('/unscheduletasks')
+def unschedule_tasks():
+    db.create_all()
     try:
-        service.events().delete(
-            calendarId=calendar_name,
-            eventId=event_id,
-        ).execute()
-    except googleapiclient.errors.HttpError:
-        return "Failed to unschedule task"
+        last_task = Todo.query.filter(Todo.scheduled==1)[-1]
+        print('last task content' + last_task.content)
+        group_id = last_task.task_content_group_id
+        tasks = Todo.query.filter(Todo.task_content_group_id==group_id)
+        [print(task.content) for task in tasks]
+        service = cs.get_calendar_service()
 
-    last_task.scheduled = 0
-    try:
-        db.session.commit()
+        for task in tasks:
+            event_id = task.event_id
+            calendar_name = task.calendar_name
+            # Delete the event
+            try:
+                service.events().delete(
+                    calendarId=calendar_name,
+                    eventId=event_id,
+                ).execute()
+            except googleapiclient.errors.HttpError as err:
+                if err.resp.get('content-type', '').startswith('application/json'):
+                    reason = json.loads(err.content).get('error').get('errors')[0].get('reason')
+                return reason
+            task.scheduled = 0
+
+        try:
+            db.session.commit()
+        except:
+            return 'There was an issue updating your task in the database'
     except:
-        return 'There was an issue updating your task in the database'
-    #return 'task unscheduled ' + event_id
+        return redirect('/')
     return redirect('/')
 
 @app.route('/completetask/<int:id>')
@@ -122,6 +135,12 @@ def complete_task(id):
     except:
         return 'There was an issue updating your task in the database'
     return redirect('/')
+
+@app.route('/archive')
+def archive():
+    completed_tasks = Todo.query.filter(Todo.completed==1)
+    count = len(list(completed_tasks))
+    return render_template('archive.html', tasks=completed_tasks, count=count)
 
 if __name__ == "__main__":
     app.run(debug=True)
