@@ -47,10 +47,10 @@
                 
                 <div class="task">
                     <div>
-                        <input type="text" name="task1" id="task1-text" placeholder="untitled" value="{{ added_task.content }}">
+                        <input type="text" name="task1" id="task1-text" placeholder="untitled" value="{{ request.form.task1 }}">
                     </div>
                     <div>
-                        <input type="text" name="number-of-task1" id="task1-number" placeholder="1" value="{{ added_task.number_of_tasks }}">
+                        <input type="text" name="number-of-task1" id="task1-number" placeholder="1" value="{{ request.form.number-of-task1 }}">
                     </div>
                     <div>
                         {% if added_task.scheduled == 1 %}
@@ -75,7 +75,7 @@
         <div id="vertical-line"></div>
         <div class="to-do-list">
             <h2>To-do list</h2>
-            {% for task in tasks if task.completed == 0 and task.scheduled == 1 %}
+            {% for task in all_event_tasks if task.scheduled == 1 %}
                 <div class="todo-list-item" id="{{task.id}}">
                     <div>
                         <input type="checkbox" onclick="location.href='/completetask/{{task.id}}'">
