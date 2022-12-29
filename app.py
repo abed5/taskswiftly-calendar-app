@@ -75,7 +75,7 @@ def index():
                 error['time-length'] = 'Please enter time length.'
             if number_of_tasks < 1:
                 error['number-of-tasks'] = 'Please enter a positive number of tasks'
-            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks=all_tasks, error=error)
+            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks=all_tasks, error=error, success_flag=1)
 
     else:
         service = cs.get_calendar_service()
