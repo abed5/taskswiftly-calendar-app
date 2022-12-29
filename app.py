@@ -27,15 +27,6 @@ def index():
     if request.method == 'POST':
         db.create_all()
         form_content = request.form
-        task_content = form_content['task1']
-        new_task = Todo(content=task_content, scheduled = 0)
-        try:
-            db.session.add(new_task)
-            db.session.commit()
-        except:
-            return 'There was an issue adding unscheduled task to database.'
-        tasks = Todo.query.all()
-
         service = cs.get_calendar_service()
         calendar_list = cf.all_calendars(service)
         primarycalendar = cf.primary_calendar(service)
@@ -46,29 +37,23 @@ def index():
         if form_content['number-of-task1']:
             try:
                 number_of_tasks = int(form_content['number-of-task1'])
+                if number_of_tasks > 0:
+                    pass
+                else:
+                    number_of_tasks = ''
             except:
                 pass
 
         if form_content['calendar-name'] and form_content['starting-time'] \
-            and form_content['time-length'] and number_of_tasks > 0:
+            and form_content['time-length'] and number_of_tasks != '':
             date = datetime.today()
             timezone = [calendar['timeZone'] for calendar in calendar_list if calendar['summary'] == form_content['calendar-name']][0]
             tasks = [form_content['task1']]*number_of_tasks
             event_ids = sc.create_events(service, form_content['calendar-name'], tasks, int(form_content['time-length']), form_content['starting-time'], \
                 date, timezone)
             
-            all_tasks = Todo.query.all()
-            added_task = all_tasks[-1]
-
-            #Todo table update
-            added_task.scheduled = 1
-            added_task.calendar_name = form_content['calendar-name']
-            added_task.completed = 0
-            added_task.number_of_tasks = number_of_tasks
-
-            #EventIds table update
             for i in event_ids:    
-                new_task = EventIds(task_id=added_task.id, event_id = i, scheduled = 1)
+                new_task = Todo(event_id = i, content = form_content['task1'], scheduled = 1, calendar_name = form_content['calendar-name'], completed = 0)
                 try:
                     db.session.add(new_task)
                 except:
@@ -78,11 +63,10 @@ def index():
                 db.session.commit()
             except:
                 return 'There was an issue updating your task'
-            
-            all_todo_tasks = Todo.query.all()
-            all_event_tasks = EventIds.query.all()
+
+            all_tasks = Todo.query.all()
             return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, added_task=added_task, all_todo_tasks=all_todo_tasks, all_event_tasks = all_event_tasks, error=error)
-        elif form_content['starting-time'] =='' or form_content['time-length'] =='' or number_of_tasks < 1:
+        elif form_content['starting-time'] =='' or form_content['time-length'] =='' or number_of_tasks == '':
             all_tasks = Todo.query.all()
             added_task = all_tasks[-1]
             error = {}
