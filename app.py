@@ -13,19 +13,13 @@ db = SQLAlchemy(app)
 
 class Todo(db.Model):
     id = db.Column(db.Integer, primary_key=True)
+    event_id = db.Column(db.Integer)
     content = db.Column(db.String(200), nullable=False)
     scheduled = db.Column(db.Integer)
     calendar_name = db.Column(db.String(200))
     completed = db.Column(db.Integer)
-    number_of_tasks = db.Column(db.Integer)
     def __repr__(self):
         return '<Task %r>' % self.id
-
-class EventIds(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    task_id = db.Column(db.Integer)
-    event_id = db.Column(db.String(200))
-    scheduled = db.Column(db.Integer)
 
 @app.route('/', methods=["POST", "GET"])
 def index():
