@@ -2,9 +2,13 @@
 Flask webapp of automating google calendar
 
 # version
-prototype-1.9
+prototype-1.10
 
-# features
+# added features
+- editable date
+- today button
+
+# all features
 - List all available Calendars
 - Task
 – Time length of task
@@ -17,3 +21,5 @@ prototype-1.9
 - number of tasks
 - archive page
 - logo & company name
+- editable date 
+- today button

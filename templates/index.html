@@ -5,8 +5,8 @@
 {% endblock %}
 
 {% block body %}
-<div class="content">
-    <h1 style="text-align: center;">easy task on calendar</h1>
+<div class="content" id="indexContent">
+    <h1 style="text-align: center;">easy task on google calendar</h1>
     <div class="page">
         <div class="form" id="schedule-form">
             <h2>Schedule</h2>
@@ -22,7 +22,8 @@
                 </select>
                 <br>
                 <label for="date">Date</label>
-                <input type="text" value="Today" disabled>
+                <input type="date" id="date">
+                <button type="button" id='datePicker' onclick="datePickerToday()">Today</button>
                 <br>
                 <label for="time-length">Time length of task</label>
                 <input type="number" name="time-length" id="time-length" placeholder="minutes" min="1" max="60">
@@ -87,7 +88,7 @@
     </div>
     
 </div>
-
-
-
+{% endblock %}
+{% block script %}
+    <script src="{{url_for('static', filename='app.js')}}"></script>
 {% endblock %}
