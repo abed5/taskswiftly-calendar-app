@@ -50,18 +50,18 @@ def home():
         else:
             number_of_tasks = 1
 
-        time_length = form_content['time-length']
+        time_length = form_content['timeLength']
         if time_length == '':
             time_length = 15
         else:
             time_length = int(time_length)
-        print(form_content['calendarname'])
-        if form_content['calendarname'] and form_content['starting-time'] and number_of_tasks != '':
+        
+        if form_content['calendarname'] and form_content['startingTime'] and number_of_tasks and form_content['date']:
             date = form_content['date']
             calendar_name = [i['id'] for i in calendar_list if i['summary'] == form_content['calendarname']][0]
             timezone = [calendar['timeZone'] for calendar in calendar_list if calendar['summary'] == form_content['calendarname']][0]
             tasks = [form_content['task1']]*number_of_tasks
-            event_ids = sc.create_events(service, calendar_name, tasks, time_length, form_content['starting-time'], \
+            event_ids = sc.create_events(service, calendar_name, tasks, time_length, form_content['startingTime'], \
                 date, timezone)
             task_name = form_content['task1']
             if task_name == '':
@@ -80,14 +80,14 @@ def home():
 
             all_tasks = Todo.query.all()[::-1]
             return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks = all_tasks, success_flag=1, group_id = event_ids[0], selected_calendar = form_content['calendarname'], error=error)
-        elif form_content['starting-time'] =='' or number_of_tasks == '':
+        elif form_content['startingTime'] =='' or number_of_tasks == '' or form_content['date'] == '':
             error = {}
-            if form_content['starting-time'] == '':
+            if form_content['startingTime'] == '':
                 error['starting-time'] = 'Please enter starting time.'
-            if form_content['time-length'] =='':
-                error['time-length'] = 'Please enter time length.'
             if number_of_tasks == '':
                 error['number-of-tasks'] = 'Please enter a positive number of tasks'
+            if form_content['date'] == '':
+                error['date'] = 'Please enter a date'
             all_tasks = Todo.query.all()[::-1]
             return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks=all_tasks, error=error)
 

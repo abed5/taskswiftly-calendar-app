@@ -3,12 +3,6 @@ function datePickerToday(){
     document.getElementById('date').valueAsDate = date;
 }
 
-div_content = document.getElementById('indexContent')
-if (div_content != null){
-    div_content.addEventListener('load', datePickerToday());
-    div_content.addEventListener('load', startingTimePickerNow());
-}
-
 function startingTimePickerNow(){
     date = new Date();
     var hour = date.getHours(), min  = date.getMinutes();

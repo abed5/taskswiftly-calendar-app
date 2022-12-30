@@ -26,17 +26,20 @@
                 </select>
                 <br>
                 <label for="date">Date</label>
-                <input type="date" id="date" name="date">
+                <input type="date" id="date" name="date" value="{{ request.form.date }}">
                 <button type="button" id='datePicker' onclick="datePickerToday()">Today</button>
+                {% if error['date'] %}
+                    <p class="error-warning">{{ error['date'] }}</p>
+                {% endif %}
                 <br>
                 <label for="time-length">Time length of task</label>
-                <input type="number" name="time-length" id="time-length" placeholder="15 minutes" min="1" max="60">
+                <input type="number" name="timeLength" id="time-length" placeholder="15 minutes" min="1" max="60" value="{{ request.form.timeLength }}">
                 {% if error['time-length'] %}
                     <p class="error-warning">{{ error['time-length'] }}</p>
                 {% endif %}
                 <br>
                 <label for="starting-time">Starting time</label>
-                <input type="time" name="starting-time" id="starting-time">
+                <input type="time" name="startingTime" id="starting-time" value="{{ request.form.startingTime }}">
                 <button type="button" id="startingTimePicker" onclick="startingTimePickerNow()">Now</button>
                 {% if error['starting-time'] %}
                     <p class="error-warning">{{ error['starting-time'] }}</p>
