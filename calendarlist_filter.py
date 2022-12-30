@@ -7,11 +7,7 @@ def all_calendars(service):
     return calendars['items']
 
 def writer_owner_calendars(calendars):
-    #print(calendars)
-    [print(i['summary'] + ' ' + i['id']) for i in calendars]
-    #print(calendars[5])
     calendars = [i['summary'] for i in calendars if i['accessRole']=='owner' or i['accessRole']=='writer']
-    
     return calendars
 
 def reader_calendars(calendars):
