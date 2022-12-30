@@ -55,18 +55,19 @@ def home():
             time_length = 15
         else:
             time_length = int(time_length)
-
-        if form_content['calendar-name'] and form_content['starting-time'] and number_of_tasks != '':
+        print(form_content['calendarname'])
+        if form_content['calendarname'] and form_content['starting-time'] and number_of_tasks != '':
             date = form_content['date']
-            timezone = [calendar['timeZone'] for calendar in calendar_list if calendar['summary'] == form_content['calendar-name']][0]
+            calendar_name = [i['id'] for i in calendar_list if i['summary'] == form_content['calendarname']][0]
+            timezone = [calendar['timeZone'] for calendar in calendar_list if calendar['summary'] == form_content['calendarname']][0]
             tasks = [form_content['task1']]*number_of_tasks
-            event_ids = sc.create_events(service, form_content['calendar-name'], tasks, time_length, form_content['starting-time'], \
+            event_ids = sc.create_events(service, calendar_name, tasks, time_length, form_content['starting-time'], \
                 date, timezone)
             task_name = form_content['task1']
             if task_name == '':
                 task_name = 'untitled'
             for i in event_ids:    
-                new_task = Todo(event_id = i, task_content_group_id = event_ids[0], content = task_name, scheduled = 1, calendar_name = form_content['calendar-name'], completed = 0)
+                new_task = Todo(event_id = i, task_content_group_id = event_ids[0], content = task_name, scheduled = 1, calendar_name = form_content['calendarname'], completed = 0)
                 try:
                     db.session.add(new_task)
                 except:
@@ -78,7 +79,7 @@ def home():
                 return 'There was an issue updating your task'
 
             all_tasks = Todo.query.all()[::-1]
-            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks = all_tasks, success_flag=1, group_id = event_ids[0], error=error)
+            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks = all_tasks, success_flag=1, group_id = event_ids[0], selected_calendar = form_content['calendarname'], error=error)
         elif form_content['starting-time'] =='' or number_of_tasks == '':
             error = {}
             if form_content['starting-time'] == '':

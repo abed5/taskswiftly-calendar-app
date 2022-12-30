@@ -12,9 +12,13 @@
             <h2>Schedule</h2>
             <form action="/" method="POST">
                 <label for="calendar-name">Choose a calendar</label>
-                <select name="calendar-name" id="calendar-name">
+                <select name="calendarname" id="calendar-name" value="{{ request.form.calendarname }}">
                     {% for calendar in primary_and_writablecalendars %}
-                        <option>{{ calendar }}</option>
+                        {% if calendar == selected_calendar %}
+                            <option selected>{{ calendar }}</option>
+                        {% else %}
+                            <option>{{ calendar }}</option>
+                        {% endif %}
                     {% endfor %}
                     {% for calendar in readercalendars %}
                         <option disabled>{{ calendar }}</option>
