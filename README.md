@@ -16,3 +16,4 @@ prototype-1.9
 - todo list checkbox
 - number of tasks
 - archive page
+- logo & company name
