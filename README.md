@@ -7,6 +7,7 @@ prototype-1.10
 # added features
 - editable date
 - today button
+- now button
 
 # all features
 - List all available Calendars
@@ -23,3 +24,5 @@ prototype-1.10
 - logo & company name
 - editable date 
 - today button
+- now button
+- starting time is set to now onload

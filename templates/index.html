@@ -33,6 +33,7 @@
                 <br>
                 <label for="starting-time">Starting time</label>
                 <input type="time" name="starting-time" id="starting-time">
+                <button type="button" id="startingTimePicker" onclick="startingTimePickerNow()">Now</button>
                 {% if error['starting-time'] %}
                     <p class="error-warning">{{ error['starting-time'] }}</p>
                 {% endif %}
