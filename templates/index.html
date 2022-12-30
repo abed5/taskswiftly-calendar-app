@@ -26,7 +26,7 @@
                 <button type="button" id='datePicker' onclick="datePickerToday()">Today</button>
                 <br>
                 <label for="time-length">Time length of task</label>
-                <input type="number" name="time-length" id="time-length" placeholder="minutes" min="1" max="60">
+                <input type="number" name="time-length" id="time-length" placeholder="15 minutes" min="1" max="60">
                 {% if error['time-length'] %}
                     <p class="error-warning">{{ error['time-length'] }}</p>
                 {% endif %}
