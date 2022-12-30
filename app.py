@@ -67,7 +67,7 @@ def home():
             if task_name == '':
                 task_name = 'untitled'
             for i in event_ids:    
-                new_task = Todo(event_id = i, task_content_group_id = event_ids[0], content = task_name, scheduled = 1, calendar_name = form_content['calendarname'], completed = 0)
+                new_task = Todo(event_id = i, task_content_group_id = event_ids[0], content = task_name, scheduled = 1, calendar_name = calendar_name, completed = 0)
                 try:
                     db.session.add(new_task)
                 except:
@@ -123,9 +123,10 @@ def unschedule_tasks():
                         eventId=event_id,
                     ).execute()
                 except googleapiclient.errors.HttpError as err:
-                    if err.resp.get('content-type', '').startswith('application/json'):
-                        reason = json.loads(err.content).get('error').get('errors')[0].get('reason')
-                    return reason
+                    #if err.resp.get('content-type', '').startswith('application/json'):
+                    #    reason = json.loads(err.content).get('error').get('errors')[0].get('reason')
+                    #return reason
+                    return 'failed to unschedule task on calendar'
                 task.scheduled = 0
 
         try:
