@@ -1,4 +1,12 @@
 <nav>
+    <div class="logo-company-name">
+        <div>
+            <img src="static/Logo.png" alt="logo" width="40px">
+        </div>
+        <div class="company-name">
+            calentask
+        </div>
+    </div>
     {% for menu_item in ["home", "archive"] %}
       <a href="{{ url_for(menu_item) }}">{{ menu_item }}</a>
     {% endfor %}

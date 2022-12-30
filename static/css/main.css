@@ -64,3 +64,12 @@ div.task {
     margin-left: 40px;
     width: 20px;
 }
+
+.logo-company-name {
+    display: flex;
+}
+
+.company-name {
+    margin-top: auto;
+    margin-bottom: auto;
+}

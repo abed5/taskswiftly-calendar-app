@@ -138,7 +138,7 @@ def complete_task(id):
 
 @app.route('/archive')
 def archive():
-    completed_tasks = Todo.query.filter(Todo.completed==1)
+    completed_tasks = Todo.query.filter(Todo.completed==1)[::-1]
     count = len(list(completed_tasks))
     return render_template('archive.html', tasks=completed_tasks, count=count)
 
