@@ -73,3 +73,7 @@ div.task {
     margin-top: auto;
     margin-bottom: auto;
 }
+
+.undo-btn {
+    margin-left: 25px;
+}

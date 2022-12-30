@@ -75,23 +75,9 @@
                 <br>
                 <div class="schedule-btns">
                     <div><input type="submit" value="Schedule Task"></div>
-                    <div><a href="/unscheduletasks"><input type="button" value="Undo"></a></div>
+                    <div class="undo-btn"><a href="/unscheduletasks"><input type="button" value="Undo"></a></div>
                 </div>
             </form>
-        </div>
-        <div id="vertical-line"></div>
-        <div class="to-do-list">
-            <h2>Task list</h2>
-            {% for task in tasks if task.completed == 0 and task.scheduled == 1 %}
-                <div class="todo-list-item" id="{{task.id}}">
-                    <div>
-                        <input type="checkbox" onclick="location.href='/completetask/{{task.id}}'">
-                    </div>
-                    <div>
-                        <div>{{task.content}}</div>
-                    </div>
-                </div>
-            {% endfor %}
         </div>
     </div>
     

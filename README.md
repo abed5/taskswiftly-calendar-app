@@ -2,14 +2,10 @@
 Flask webapp of automating google calendar
 
 # version
-prototype-1.10
+prototype-1.11
 
 # added features
-- editable date
-- today button
-- now button
-- starting time is set to now onload
-- calendar name, date, starting time, task-length retain form value
+- tasks list webpage
 
 # all features
 - List all available Calendars
@@ -29,3 +25,4 @@ prototype-1.10
 - now button
 - starting time is set to now onload
 - calendar name, date, starting time, task-length retain form value
+- tasks list webpage

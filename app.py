@@ -147,6 +147,11 @@ def complete_task(id):
         return 'There was an issue updating your task in the database'
     return redirect('/')
 
+@app.route('/tasks')
+def tasks():
+    all_tasks = Todo.query.all()[::-1]
+    return render_template('tasks.html', tasks=all_tasks)
+
 @app.route('/archive')
 def archive():
     completed_tasks = Todo.query.filter(Todo.completed==1)[::-1]

@@ -7,7 +7,7 @@
             calentask
         </div>
     </div>
-    {% for menu_item in ["home", "archive"] %}
+    {% for menu_item in ["home", "tasks", "archive"] %}
       <a href="{{ url_for(menu_item) }}">{{ menu_item }}</a>
     {% endfor %}
 </nav>
