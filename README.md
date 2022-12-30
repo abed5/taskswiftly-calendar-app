@@ -8,6 +8,8 @@ prototype-1.10
 - editable date
 - today button
 - now button
+- starting time is set to now onload
+- calendar name, date, starting time, task-length retain form value
 
 # all features
 - List all available Calendars
@@ -26,3 +28,4 @@ prototype-1.10
 - today button
 - now button
 - starting time is set to now onload
+- calendar name, date, starting time, task-length retain form value
