@@ -104,19 +104,20 @@ def unschedule_tasks():
         service = cs.get_calendar_service()
 
         for task in tasks:
-            event_id = task.event_id
-            calendar_name = task.calendar_name
-            # Delete the event
-            try:
-                service.events().delete(
-                    calendarId=calendar_name,
-                    eventId=event_id,
-                ).execute()
-            except googleapiclient.errors.HttpError as err:
-                if err.resp.get('content-type', '').startswith('application/json'):
-                    reason = json.loads(err.content).get('error').get('errors')[0].get('reason')
-                return reason
-            task.scheduled = 0
+            if task.completed == 0:
+                event_id = task.event_id
+                calendar_name = task.calendar_name
+                # Delete the event
+                try:
+                    service.events().delete(
+                        calendarId=calendar_name,
+                        eventId=event_id,
+                    ).execute()
+                except googleapiclient.errors.HttpError as err:
+                    if err.resp.get('content-type', '').startswith('application/json'):
+                        reason = json.loads(err.content).get('error').get('errors')[0].get('reason')
+                    return reason
+                task.scheduled = 0
 
         try:
             db.session.commit()
