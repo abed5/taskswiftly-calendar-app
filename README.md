@@ -6,6 +6,7 @@ prototype-1.11
 
 # added features
 - tasks list webpage
+- wrapped input sections in divs
 
 # all features
 - List all available Calendars
@@ -26,3 +27,4 @@ prototype-1.11
 - starting time is set to now onload
 - calendar name, date, starting time, task-length retain form value
 - tasks list webpage
+- wrapped input sections in divs

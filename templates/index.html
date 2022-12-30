@@ -11,40 +11,48 @@
         <div class="form" id="schedule-form">
             <h2>Schedule</h2>
             <form action="/" method="POST">
-                <label for="calendar-name">Choose a calendar</label>
-                <select name="calendarname" id="calendar-name" value="{{ request.form.calendarname }}">
-                    {% for calendar in primary_and_writablecalendars %}
-                        {% if calendar == selected_calendar %}
-                            <option selected>{{ calendar }}</option>
-                        {% else %}
-                            <option>{{ calendar }}</option>
-                        {% endif %}
-                    {% endfor %}
-                    {% for calendar in readercalendars %}
-                        <option disabled>{{ calendar }}</option>
-                    {% endfor %}
-                </select>
-                <br>
-                <label for="date">Date</label>
-                <input type="date" id="date" name="date" value="{{ request.form.date }}">
-                <button type="button" id='datePicker' onclick="datePickerToday()">Today</button>
-                {% if error['date'] %}
-                    <p class="error-warning">{{ error['date'] }}</p>
-                {% endif %}
-                <br>
-                <label for="time-length">Time length of task</label>
-                <input type="number" name="timeLength" id="time-length" placeholder="15 minutes" min="1" max="60" value="{{ request.form.timeLength }}">
-                {% if error['time-length'] %}
-                    <p class="error-warning">{{ error['time-length'] }}</p>
-                {% endif %}
-                <br>
-                <label for="starting-time">Starting time</label>
-                <input type="time" name="startingTime" id="starting-time" value="{{ request.form.startingTime }}">
-                <button type="button" id="startingTimePicker" onclick="startingTimePickerNow()">Now</button>
-                {% if error['starting-time'] %}
-                    <p class="error-warning">{{ error['starting-time'] }}</p>
-                {% endif %}
-                <br>
+                <div class="input 1">
+                    <label for="calendar-name">Choose a calendar</label>
+                    <select name="calendarname" id="calendar-name" value="{{ request.form.calendarname }}">
+                        {% for calendar in primary_and_writablecalendars %}
+                            {% if calendar == selected_calendar %}
+                                <option selected>{{ calendar }}</option>
+                            {% else %}
+                                <option>{{ calendar }}</option>
+                            {% endif %}
+                        {% endfor %}
+                        {% for calendar in readercalendars %}
+                            <option disabled>{{ calendar }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="input 2">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" name="date" value="{{ request.form.date }}">
+                    <button type="button" id='datePicker' onclick="datePickerToday()">Today</button>
+                    {% if error['date'] %}
+                        <p class="error-warning">{{ error['date'] }}</p>
+                    {% endif %}
+                </div>
+                
+                <div class="input 3">
+                    <label for="time-length">Time length of task</label>
+                    <input type="number" name="timeLength" id="time-length" placeholder="15 minutes" min="1" max="60" value="{{ request.form.timeLength }}">
+                    {% if error['time-length'] %}
+                        <p class="error-warning">{{ error['time-length'] }}</p>
+                    {% endif %}
+                </div>
+                
+                <div class="input 4">
+                    <label for="starting-time">Starting time</label>
+                    <input type="time" name="startingTime" id="starting-time" value="{{ request.form.startingTime }}">
+                    <button type="button" id="startingTimePicker" onclick="startingTimePickerNow()">Now</button>
+                    {% if error['starting-time'] %}
+                        <p class="error-warning">{{ error['starting-time'] }}</p>
+                    {% endif %}
+                </div>
+                
                 <div id="task-title">
                     <div id="task-title-1">
                         <h4>Task</h4>
