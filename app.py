@@ -52,7 +52,7 @@ def home():
 
         if form_content['calendar-name'] and form_content['starting-time'] \
             and form_content['time-length'] and number_of_tasks != '':
-            date = datetime.today()
+            date = form_content['date']
             timezone = [calendar['timeZone'] for calendar in calendar_list if calendar['summary'] == form_content['calendar-name']][0]
             tasks = [form_content['task1']]*number_of_tasks
             event_ids = sc.create_events(service, form_content['calendar-name'], tasks, int(form_content['time-length']), form_content['starting-time'], \
