@@ -7,88 +7,85 @@
 {% block body %}
 <div class="content" id="indexContent">
     <h1 style="text-align: center;">easy task on google calendar</h1>
-    <div class="page">
-        <div class="form" id="schedule-form">
-            <h2>Schedule</h2>
-            <form action="/" method="POST">
-                <div class="input 1">
-                    <label for="calendar-name">Choose a calendar</label>
-                    <select name="calendarname" id="calendar-name" value="{{ request.form.calendarname }}">
-                        {% for calendar in primary_and_writablecalendars %}
-                            {% if calendar == selected_calendar %}
-                                <option selected>{{ calendar }}</option>
-                            {% else %}
-                                <option>{{ calendar }}</option>
-                            {% endif %}
-                        {% endfor %}
-                        {% for calendar in readercalendars %}
-                            <option disabled>{{ calendar }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                
-                <div class="input 2">
-                    <label for="date">Date</label>
-                    <input type="date" id="date" name="date" value="{{ request.form.date }}">
-                    <button type="button" id='datePicker' onclick="datePickerToday()">Today</button>
-                    {% if error['date'] %}
-                        <p class="error-warning">{{ error['date'] }}</p>
-                    {% endif %}
-                </div>
-                
-                <div class="input 3">
-                    <label for="time-length">Time length of task</label>
-                    <input type="number" name="timeLength" id="time-length" placeholder="15 minutes" min="1" max="60" value="{{ request.form.timeLength }}">
-                    {% if error['time-length'] %}
-                        <p class="error-warning">{{ error['time-length'] }}</p>
-                    {% endif %}
-                </div>
-                
-                <div class="input 4">
-                    <label for="starting-time">Starting time</label>
-                    <input type="time" name="startingTime" id="starting-time" value="{{ request.form.startingTime }}">
-                    <button type="button" id="startingTimePicker" onclick="startingTimePickerNow()">Now</button>
-                    {% if error['starting-time'] %}
-                        <p class="error-warning">{{ error['starting-time'] }}</p>
-                    {% endif %}
-                </div>
-                
-                <div id="task-title">
-                    <div id="task-title-1">
-                        <h4>Task</h4>
-                    </div>
-                    <div id="task-title-2">
-                        <h4>Number of Tasks</h4>
-                    </div>
-                </div>
-                
-                <div class="task">
-                    <div>
-                        <input type="text" name="task1" id='task1-text' placeholder="untitled" value="{{ request.form.task1 }}">
-                    </div>
-                    <div>
-                        <input type="text" name="numberoftask1" id="task1-number" placeholder="1" value="{{ request.form.numberoftask1 }}">
-                    </div>
-                    <div>
-                        {% if success_flag == 1 %}
-                        <h6>&#x2713;</h6>
+    <div class="form" id="schedule-form">
+        <h2>Schedule</h2>
+        <form action="/" method="POST">
+            <div class="input 1">
+                <label for="calendar-name">Choose a calendar</label>
+                <select name="calendarname" id="calendar-name" value="{{ request.form.calendarname }}">
+                    {% for calendar in primary_and_writablecalendars %}
+                        {% if calendar == selected_calendar %}
+                            <option selected>{{ calendar }}</option>
+                        {% else %}
+                            <option>{{ calendar }}</option>
                         {% endif %}
-                    </div>
-                </div> 
+                    {% endfor %}
+                    {% for calendar in readercalendars %}
+                        <option disabled>{{ calendar }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="input 2">
+                <label for="date">Date</label>
+                <input type="date" id="date" name="date" value="{{ request.form.date }}">
+                <button type="button" id='datePicker' onclick="datePickerToday()">Today</button>
+                {% if error['date'] %}
+                    <p class="error-warning">{{ error['date'] }}</p>
+                {% endif %}
+            </div>
+            
+            <div class="input 3">
+                <label for="time-length">Time length of task</label>
+                <input type="number" name="timeLength" id="time-length" placeholder="15 minutes" min="1" max="60" value="{{ request.form.timeLength }}">
+                {% if error['time-length'] %}
+                    <p class="error-warning">{{ error['time-length'] }}</p>
+                {% endif %}
+            </div>
+            
+            <div class="input 4">
+                <label for="starting-time">Starting time</label>
+                <input type="time" name="startingTime" id="starting-time" value="{{ request.form.startingTime }}">
+                <button type="button" id="startingTimePicker" onclick="startingTimePickerNow()">Now</button>
+                {% if error['starting-time'] %}
+                    <p class="error-warning">{{ error['starting-time'] }}</p>
+                {% endif %}
+            </div>
+            
+            <div id="task-title">
+                <div id="task-title-1">
+                    <h4>Task</h4>
+                </div>
+                <div id="task-title-2">
+                    <h4>Number of Tasks</h4>
+                </div>
+            </div>
+            
+            <div class="task">
                 <div>
-                    {% if error['number-of-tasks'] %}
-                        <p class="error-warning">{{ error['number-of-tasks'] }}</p>
+                    <input type="text" name="task1" id='task1-text' placeholder="untitled" value="{{ request.form.task1 }}">
+                </div>
+                <div>
+                    <input type="text" name="numberoftask1" id="task1-number" placeholder="1" value="{{ request.form.numberoftask1 }}">
+                </div>
+                <div>
+                    {% if success_flag == 1 %}
+                    <h6>&#x2713;</h6>
                     {% endif %}
                 </div>
-                <br>
-                <div class="schedule-btns">
-                    <div><input type="submit" value="Schedule Task"></div>
-                    <div class="undo-btn"><a href="/unscheduletasks"><input type="button" value="Undo"></a></div>
-                </div>
-            </form>
-        </div>
+            </div> 
+            <div>
+                {% if error['number-of-tasks'] %}
+                    <p class="error-warning">{{ error['number-of-tasks'] }}</p>
+                {% endif %}
+            </div>
+            <br>
+            <div class="schedule-btns">
+                <div><input type="submit" value="Schedule Task"></div>
+                <div class="undo-btn"><a href="/unscheduletasks"><input type="button" value="Undo"></a></div>
+            </div>
+        </form>
     </div>
-    
 </div>
 {% endblock %}
 {% block script %}
