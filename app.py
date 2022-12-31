@@ -24,6 +24,17 @@ class Todo(db.Model):
     def __repr__(self):
         return '<Task %r>' % self.id
 
+class Form(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    calendar_name = db.Column(db.String(200))
+    date = db.Column(db.String(10))
+    starting_time = db.Column(db.String(10))
+    time_length = db.Column(db.Integer)
+    content = db.Column(db.String(200))
+    count_of_tasks = db.Column(db.Integer)
+    def __repr__(self):
+        return '<Task %r>' % self.id
+
 @app.route('/', methods=["POST", "GET"])
 def home():
     error = None
