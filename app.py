@@ -10,7 +10,7 @@ import schedule as sc
 import calendarlist_filter as cf
 
 app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test_6.db'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test_7.db'
 db = SQLAlchemy(app)
 
 class Todo(db.Model):
@@ -29,9 +29,9 @@ class Form(db.Model):
     calendar_name = db.Column(db.String(200))
     date = db.Column(db.String(10))
     starting_time = db.Column(db.String(10))
-    time_length = db.Column(db.Integer)
+    time_length = db.Column(db.String(10))
     content = db.Column(db.String(200))
-    count_of_tasks = db.Column(db.Integer)
+    count_of_tasks = db.Column(db.String(10))
     def __repr__(self):
         return '<Task %r>' % self.id
 
@@ -41,6 +41,20 @@ def home():
     db.create_all()
     if request.method == 'POST':
         form_content = request.form
+        #storing form data in form table
+        new_form = Form(calendar_name=form_content['calendarname'],\
+                        date=form_content['date'],\
+                        starting_time=form_content['startingTime'],\
+                        time_length=form_content['timeLength'],\
+                        content=form_content['task1'],\
+                        count_of_tasks=form_content['numberoftask1']\
+            )
+        try:
+            db.session.add(new_form)
+        except:
+            return 'There was an issue adding form data to database.'
+
+
         service = cs.get_calendar_service()
         calendar_list = cf.all_calendars(service)
         primarycalendar = cf.primary_calendar(service)
