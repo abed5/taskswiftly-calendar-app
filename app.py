@@ -145,7 +145,7 @@ def complete_task(id):
         db.session.commit()
     except:
         return 'There was an issue updating your task in the database'
-    return redirect('/')
+    return redirect('/tasks')
 
 @app.route('/tasks')
 def tasks():
