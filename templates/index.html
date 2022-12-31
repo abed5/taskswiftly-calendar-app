@@ -28,7 +28,11 @@
             
             <div class="input 2">
                 <label for="date">Date</label>
+                {% if form_data %}
+                <input type="date" id="date" name="date" value="{{ form_data.date }}">
+                {% else %}
                 <input type="date" id="date" name="date" value="{{ request.form.date }}">
+                {% endif %}
                 <button type="button" id='datePicker' onclick="datePickerToday()">Today</button>
                 {% if error['date'] %}
                     <p class="error-warning">{{ error['date'] }}</p>
@@ -37,7 +41,11 @@
             
             <div class="input 3">
                 <label for="time-length">Time length of task</label>
+                {% if form_data %}
+                <input type="number" name="timeLength" id="time-length" placeholder="15 minutes" min="1" max="60" value="{{ form_data.time_length }}">
+                {% else %}
                 <input type="number" name="timeLength" id="time-length" placeholder="15 minutes" min="1" max="60" value="{{ request.form.timeLength }}">
+                {% endif %}
                 {% if error['time-length'] %}
                     <p class="error-warning">{{ error['time-length'] }}</p>
                 {% endif %}
@@ -45,7 +53,11 @@
             
             <div class="input 4">
                 <label for="starting-time">Starting time</label>
+                {% if form_data %}
+                <input type="time" name="startingTime" id="starting-time" value="{{ form_data.starting_time }}">
+                {% else %}
                 <input type="time" name="startingTime" id="starting-time" value="{{ request.form.startingTime }}">
+                {% endif %}
                 <button type="button" id="startingTimePicker" onclick="startingTimePickerNow()">Now</button>
                 {% if error['starting-time'] %}
                     <p class="error-warning">{{ error['starting-time'] }}</p>
@@ -62,12 +74,26 @@
             </div>
             
             <div class="task">
+                {% if form_data %}
+                <div>
+                    <input type="text" name="task1" id='task1-text' placeholder="untitled" value="{{ form_data.content }}">
+                </div>
+                {% else %}
                 <div>
                     <input type="text" name="task1" id='task1-text' placeholder="untitled" value="{{ request.form.task1 }}">
                 </div>
+                {% endif %}
+                
+                {% if form_data %}
+                <div>
+                    <input type="text" name="numberoftask1" id="task1-number" placeholder="1" value="{{ form_data.count_of_tasks }}">
+                </div>
+                {% else %}
                 <div>
                     <input type="text" name="numberoftask1" id="task1-number" placeholder="1" value="{{ request.form.numberoftask1 }}">
                 </div>
+                {% endif %}
+                
                 <div>
                     {% if success_flag == 1 %}
                     <h6>&#x2713;</h6>

@@ -61,8 +61,8 @@ def home():
         writablecalendars = cf.writer_owner_calendars(calendar_list)
         readercalendars = cf.reader_calendars(calendar_list)
         primary_and_writablecalendars = [primarycalendar] + [i for i in writablecalendars if i != primarycalendar]
+        
         number_of_tasks = ''
-    
         if form_content['numberoftask1'] != '':
             try:
                 number_of_tasks = int(form_content['numberoftask1'])
@@ -104,6 +104,7 @@ def home():
                 return 'There was an issue updating your task'
 
             all_tasks = Todo.query.all()[::-1]
+
             return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks = all_tasks, success_flag=1, group_id = event_ids[0], selected_calendar = form_content['calendarname'], error=error)
         elif form_content['startingTime'] =='' or number_of_tasks == '' or form_content['date'] == '':
             error = {}
@@ -124,7 +125,11 @@ def home():
         readercalendars = cf.reader_calendars(calendar_list)
         primary_and_writablecalendars = [primarycalendar] + [i for i in writablecalendars if i != primarycalendar]
         all_tasks = Todo.query.all()[::-1]
-        return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks=all_tasks, error=error)
+        try:
+            form_data = Form.query.all()[-1]
+        except:
+            form_data = None
+        return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks=all_tasks, form_data=form_data, error=error)
 
 @app.route('/unscheduletasks')
 def unschedule_tasks():
