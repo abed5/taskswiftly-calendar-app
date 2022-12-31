@@ -13,7 +13,21 @@
         <form action="/" method="POST">
             <div class="input 1">
                 <label for="calendar-name">Choose a calendar</label>
-                <select name="calendarname" id="calendar-name" value="{{ request.form.calendarname }}">
+                {% if form_data %}
+                <select name="calendarname" id="calendar-name">
+                    {% for calendar in primary_and_writablecalendars %}
+                        {% if calendar == form_data.calendar_name %}
+                            <option selected>{{ calendar }}</option>
+                        {% else %}
+                            <option>{{ calendar }}</option>
+                        {% endif %}
+                    {% endfor %}
+                    {% for calendar in readercalendars %}
+                        <option disabled>{{ calendar }}</option>
+                    {% endfor %}
+                </select>
+                {% else %}
+                <select name="calendarname" id="calendar-name">
                     {% for calendar in primary_and_writablecalendars %}
                         {% if calendar == selected_calendar %}
                             <option selected>{{ calendar }}</option>
@@ -25,6 +39,7 @@
                         <option disabled>{{ calendar }}</option>
                     {% endfor %}
                 </select>
+                {% endif %}
             </div>
             
             <div class="input 2">
