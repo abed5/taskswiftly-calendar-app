@@ -48,7 +48,6 @@ def home():
     db.create_all()
     if request.method == 'POST':
         form_content = request.form
-        print(form_content)
 
         #storing general form data in Form_general table
         new_form_general = Form_general(calendar_name=form_content['calendarname'],\
@@ -65,7 +64,6 @@ def home():
             return 'There was an issue commiting tasks to database'
         
         general_id = Form_general.query.all()[-1].id
-        print(general_id)
 
         #iterating through task name in request.form
         task_ids = []
@@ -151,6 +149,7 @@ def home():
                         db.session.add(new_task)
                     except:
                         return 'There was an issue adding unscheduled task to database.'
+                    counter+=1
             
             try:
                 db.session.commit()
@@ -192,17 +191,17 @@ def unschedule_tasks():
         last_task = Todo.query.filter(Todo.scheduled==1)[-1]
         group_id = last_task.general_id
         tasks = Todo.query.filter(Todo.general_id==group_id)
-        [print(i.content) for i in tasks]
         service = cs.get_calendar_service()
-
+        calendar_list = cf.all_calendars(service)
         for task in tasks:
             if task.completed == 0:
                 event_id = task.event_id
                 calendar_name = task.calendar_name
+                calendar_id = [i['id'] for i in calendar_list if i['summary'] == calendar_name][0]
                 # Delete the event
                 try:
                     service.events().delete(
-                        calendarId=calendar_name,
+                        calendarId=calendar_id,
                         eventId=event_id,
                     ).execute()
                 except googleapiclient.errors.HttpError as err:
