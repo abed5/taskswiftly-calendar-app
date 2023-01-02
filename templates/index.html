@@ -55,18 +55,6 @@
                 {% endif %}
             </div>
             
-            <div class="input 3">
-                <label for="time-length">Time length of task</label>
-                {% if form_data %}
-                <input type="number" name="timeLength" id="time-length" placeholder="15 minutes" min="1" max="60" value="{{ form_data.time_length }}">
-                {% else %}
-                <input type="number" name="timeLength" id="time-length" placeholder="15 minutes" min="1" max="60" value="{{ request.form.timeLength }}">
-                {% endif %}
-                {% if error['time-length'] %}
-                    <p class="error-warning">{{ error['time-length'] }}</p>
-                {% endif %}
-            </div>
-            
             <div class="input 4">
                 <label for="starting-time">Starting time</label>
                 {% if form_data %}
@@ -85,45 +73,54 @@
                     <h4>Task</h4>
                 </div>
                 <div id="task-title-2">
-                    <h4>Number of Tasks</h4>
+                    <h4 title="length of task in minutes">Length</h4>
+                </div>
+                <div id="task-title-3">
+                    <h4 title="number of tasks">Count</h4>
                 </div>
             </div>
-            
+            {% for i in range(5) %}
             <div class="task">
                 {% if form_data %}
                 <div>
-                    <input type="text" name="task1" id='task1-text' placeholder="untitled" value="{{ form_data.content }}">
+                    <input type="text" name= {{ "task" + i|string }} id= {{ 'task' + i|string + '-text' }} class="task-text" placeholder="untitled" value="{{ form_data.content }}">
                 </div>
                 {% else %}
                 <div>
-                    <input type="text" name="task1" id='task1-text' placeholder="untitled" value="{{ request.form.task1 }}">
+                    <input type="text" name={{ "task" + i|string }} id={{ 'task' + i|string + '-text' }} class="task-text" placeholder="untitled" value="{{ request.form.task1 }}">
                 </div>
                 {% endif %}
                 
                 {% if form_data %}
+                <input type="number" name={{ "timeLength" + i|string }} id={{ "time-length-" + i|string }} class="time-length" placeholder="minutes" min="1" max="60" value="{{ form_data.time_length }}">
+                {% else %}
+                <input type="number" name={{ "timeLength" + i|string }} id={{ "time-length-" + i|string }} class="time-length" placeholder="minutes" min="1" max="60" value="{{ request.form.timeLength }}">
+                {% endif %}
+                
+                {% if form_data %}
                 <div>
-                    <input type="text" name="numberoftask1" id="task1-number" placeholder="1" value="{{ form_data.count_of_tasks }}">
+                    <input type="number" name={{ "countoftask" + i|string}} id={{ "task" + i|string + "-number"}} class="task-count" placeholder="1" min="1" max="50" value="{{ form_data.count_of_tasks }}">
                 </div>
                 {% else %}
                 <div>
-                    <input type="text" name="numberoftask1" id="task1-number" placeholder="1" value="{{ request.form.numberoftask1 }}">
+                    <input type="number" name={{ "countoftask" + i|string}} id={{ "task" + i|string + "-number"}} class="task-count" placeholder="1" min="1" max="50" value="{{ request.form.numberoftask1 }}">
                 </div>
                 {% endif %}
-                
-                <div>
-                    {% if success_flag == 1 %}
-                    <h6>&#x2713;</h6>
-                    {% endif %}
-                </div>
-            </div> 
-            <div>
-                {% if error['number-of-tasks'] %}
-                    <p class="error-warning">{{ error['number-of-tasks'] }}</p>
-                {% endif %}
-            </div>
+            </div>  
+            {% if error['length-of-task'] and i==0 %}
+                 <p class="error-warning length">{{ error['length-of-task'] }}</p>
+            {% endif %}          
+            {% endfor %} 
             <br>
+            <div>
+                {% if success_flag == 1 %}
+                <div class="success-text">Tasks scheduled successfuly</div>
+                {% endif %}
+                <br>
+            </div>
+            
             <div class="schedule-btns">
-                <div><input type="submit" value="Schedule Task"></div>
+                <div><input type="submit" value="Schedule Tasks"></div>
                 <div class="undo-btn"><a href="/unscheduletasks"><input type="button" value="Undo"></a></div>
             </div>
         </form>

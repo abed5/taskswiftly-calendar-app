@@ -10,27 +10,34 @@ import schedule as sc
 import calendarlist_filter as cf
 
 app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test_7.db'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test_9.db'
 db = SQLAlchemy(app)
 
 class Todo(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     event_id = db.Column(db.String(200))
-    task_content_group_id = db.Column(db.String(200))
+    general_id = db.Column(db.String(200))
     content = db.Column(db.String(200), nullable=False)
     scheduled = db.Column(db.Integer)
     calendar_name = db.Column(db.String(200))
     completed = db.Column(db.Integer)
+    time_length = db.Column(db.Integer)
     def __repr__(self):
         return '<Task %r>' % self.id
 
-class Form(db.Model):
+class Form_general(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     calendar_name = db.Column(db.String(200))
     date = db.Column(db.String(10))
     starting_time = db.Column(db.String(10))
-    time_length = db.Column(db.String(10))
+    def __repr__(self):
+        return '<Task %r>' % self.id
+
+class Form_tasks(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    general_id = db.Column(db.Integer)
     content = db.Column(db.String(200))
+    time_length = db.Column(db.String(10))
     count_of_tasks = db.Column(db.String(10))
     def __repr__(self):
         return '<Task %r>' % self.id
@@ -41,19 +48,52 @@ def home():
     db.create_all()
     if request.method == 'POST':
         form_content = request.form
-        #storing form data in form table
-        new_form = Form(calendar_name=form_content['calendarname'],\
+        print(form_content)
+
+        #storing general form data in Form_general table
+        new_form_general = Form_general(calendar_name=form_content['calendarname'],\
                         date=form_content['date'],\
-                        starting_time=form_content['startingTime'],\
-                        time_length=form_content['timeLength'],\
-                        content=form_content['task1'],\
-                        count_of_tasks=form_content['numberoftask1']\
+                        starting_time=form_content['startingTime']
             )
         try:
-            db.session.add(new_form)
+            db.session.add(new_form_general)
         except:
             return 'There was an issue adding form data to database.'
+        try:
+                db.session.commit()
+        except:
+            return 'There was an issue commiting tasks to database'
+        
+        general_id = Form_general.query.all()[-1].id
+        print(general_id)
 
+        #iterating through task name in request.form
+        task_ids = []
+        for i in range(50):
+            try:
+                if form_content['timeLength'+str(i)]:
+                    task_ids.append(str(i))
+            except:
+                pass
+
+        #storing tasks form data in Form_tasks data
+        for i in task_ids:
+            new_form_tasks = Form_tasks(
+                general_id = general_id, \
+                content = form_content['task'+i], \
+                time_length = form_content['timeLength'+i], \
+                count_of_tasks = form_content['countoftask'+i]
+            )
+            try:
+                db.session.add(new_form_tasks)
+            except:
+                return 'There was an issue adding form data to database.'
+
+        #commiting changes to database
+        try:
+                db.session.commit()
+        except:
+            return 'There was an issue commiting tasks to database'
 
         service = cs.get_calendar_service()
         calendar_list = cf.all_calendars(service)
@@ -62,41 +102,55 @@ def home():
         readercalendars = cf.reader_calendars(calendar_list)
         primary_and_writablecalendars = [primarycalendar] + [i for i in writablecalendars if i != primarycalendar]
         
-        number_of_tasks = ''
-        if form_content['numberoftask1'] != '':
-            try:
-                number_of_tasks = int(form_content['numberoftask1'])
-                if number_of_tasks > 0:
-                    pass
-                else:
-                    number_of_tasks = ''
-            except:
-                pass
-        else:
-            number_of_tasks = 1
-
-        time_length = form_content['timeLength']
-        if time_length == '':
-            time_length = 15
-        else:
-            time_length = int(time_length)
-        
-        if form_content['calendarname'] and form_content['startingTime'] and number_of_tasks and form_content['date']:
+        if form_content['calendarname'] and form_content['date'] and form_content['startingTime'] and task_ids != []:
             date = form_content['date']
             calendar_name = [i['id'] for i in calendar_list if i['summary'] == form_content['calendarname']][0]
             timezone = [calendar['timeZone'] for calendar in calendar_list if calendar['summary'] == form_content['calendarname']][0]
-            tasks = [form_content['task1']]*number_of_tasks
-            event_ids = sc.create_events(service, calendar_name, tasks, time_length, form_content['startingTime'], \
-                date, timezone)
-            task_name = form_content['task1']
-            if task_name == '':
-                task_name = 'untitled'
-            for i in event_ids:    
-                new_task = Todo(event_id = i, task_content_group_id = event_ids[0], content = task_name, scheduled = 1, calendar_name = calendar_name, completed = 0)
-                try:
-                    db.session.add(new_task)
-                except:
-                    return 'There was an issue adding unscheduled task to database.'
+            tasks = []
+
+            for i in task_ids:
+                #massaging countoftask<id> and timeLength<id>
+                count_of_task = ''
+                if form_content['countoftask'+i] != '':
+                    try:
+                        count_of_task = int(form_content['countoftask'+i])
+                        if count_of_task > 0:
+                            pass
+                        else:
+                            count_of_task = 1
+                    except:
+                        pass
+                else:
+                    count_of_task = 1
+                
+                time_length = ''
+                if form_content['timeLength'+i] != '':
+                    try:
+                        time_length = int(form_content['timeLength'+i])
+                        if time_length > 0:
+                            pass
+                        else:
+                            time_length = 15
+                    except:
+                        pass
+                else:
+                    time_length = 15
+
+                tasks.append([form_content['task'+i], time_length, count_of_task])
+            
+            event_ids = sc.create_events(service, calendar_name, tasks, form_content['startingTime'], date, timezone)
+
+            counter = 0
+            for i in tasks:
+                for j in range(i[2]):
+                    content = i[0]
+                    if content == '':
+                        content = 'untitled'
+                    new_task = Todo(event_id = event_ids[counter], general_id = general_id, content = content, scheduled = 1, calendar_name = calendar_name, completed = 0, time_length=i[1])
+                    try:
+                        db.session.add(new_task)
+                    except:
+                        return 'There was an issue adding unscheduled task to database.'
             
             try:
                 db.session.commit()
@@ -106,16 +160,16 @@ def home():
             all_tasks = Todo.query.all()[::-1]
 
             return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks = all_tasks, success_flag=1, group_id = event_ids[0], selected_calendar = form_content['calendarname'], error=error)
-        elif form_content['startingTime'] =='' or number_of_tasks == '' or form_content['date'] == '':
+        elif form_content['date'] == '' or form_content['startingTime'] =='' or task_ids == []:
             error = {}
             if form_content['startingTime'] == '':
                 error['starting-time'] = 'Please enter starting time.'
-            if number_of_tasks == '':
-                error['number-of-tasks'] = 'Please enter a positive number of tasks'
+            if task_ids == []:
+                error['length-of-task'] = 'Please enter length of task in minutes'
             if form_content['date'] == '':
                 error['date'] = 'Please enter a date'
             all_tasks = Todo.query.all()[::-1]
-            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks=all_tasks, error=error)
+            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks=all_tasks, selected_calendar = form_content['calendarname'], error=error)
 
     else:
         service = cs.get_calendar_service()
@@ -136,10 +190,9 @@ def unschedule_tasks():
     db.create_all()
     try:
         last_task = Todo.query.filter(Todo.scheduled==1)[-1]
-        print('last task content' + last_task.content)
-        group_id = last_task.task_content_group_id
-        tasks = Todo.query.filter(Todo.task_content_group_id==group_id)
-        [print(task.content) for task in tasks]
+        group_id = last_task.general_id
+        tasks = Todo.query.filter(Todo.general_id==group_id)
+        [print(i.content) for i in tasks]
         service = cs.get_calendar_service()
 
         for task in tasks:

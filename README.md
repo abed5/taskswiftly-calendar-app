@@ -2,10 +2,10 @@
 Flask webapp of automating google calendar
 
 # version
-prototype-1.12
+prototype-2.0
 
 # added features
-- form fill for GET request on index.html
+- multiple tasks
 
 # all features
 - List all available Calendars
@@ -28,3 +28,4 @@ prototype-1.12
 - tasks list webpage
 - wrapped input sections in divs
 - form fill for GET request on index.html
+- multiple tasks

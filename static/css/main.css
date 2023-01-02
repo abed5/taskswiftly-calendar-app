@@ -1,18 +1,19 @@
-h6 {
-    margin-top: 5px;
-    margin-left: 5px;
+.success-text {
+    color: green;
 }
 
 div.task {
     display: flex;
-}
-
-#time-length {
-    width: 75px ;
+    margin-top: 5px;
+    margin-bottom: 5px;
 }
 
 .error-warning {
     color: red;
+}
+
+.error-warning.length {
+    margin-left: 156px;
 }
 
 .schedule-btns{
@@ -36,16 +37,26 @@ div.task {
 }
 
 #task-title-2 {
-    width: 156px;
+    margin-left: 40px;
+    width: 70px;
 }
 
-#task1-text {
+#task-title-3 {
+    margin-left: 40px;
+}
+
+.task-text {
     width: 150px;
 }
 
-#task1-number {
+.time-length {
     margin-left: 40px;
-    width: 20px;
+    width: 70px;
+}
+
+.task-count {
+    margin-left: 40px;
+    width: 32px;
 }
 
 .logo-company-name {
