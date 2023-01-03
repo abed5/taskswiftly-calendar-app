@@ -27,7 +27,7 @@ def create_events(service, calendar, list_of_tasks, starting_time, date, timezon
     event_ids = []
     for task in list_of_tasks:
         for i in range(task[2]):
-            event_ids.append(insert_event(task, date_time.isoformat(), (date_time + timedelta(minutes = task[1])).isoformat(), \
+            event_ids.append(insert_event(task[0], date_time.isoformat(), (date_time + timedelta(minutes = task[1])).isoformat(), \
                 service, calendar, timezone, description=''))
             date_time = date_time + timedelta(minutes = task[1])
     return event_ids
