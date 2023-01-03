@@ -6,6 +6,7 @@ prototype-2.0
 
 # added features
 - multiple tasks
+- unscheduling tasks
 
 # all features
 - List all available Calendars
@@ -29,3 +30,4 @@ prototype-2.0
 - wrapped input sections in divs
 - form fill for GET request on index.html
 - multiple tasks
+- unscheduling tasks update
