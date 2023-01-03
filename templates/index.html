@@ -86,15 +86,25 @@
                     <input type="text" name= {{ "task" + i|string }} id= {{ 'task' + i|string + '-text' }} class="task-text" placeholder="untitled" value="{{ form_data.content }}">
                 </div>
                 {% else %}
-                <div>
-                    <input type="text" name={{ "task" + i|string }} id={{ 'task' + i|string + '-text' }} class="task-text" placeholder="untitled" value="{{ request.form.task1 }}">
-                </div>
+                    {% if request.form.get('task' + i|string) != None %}
+                    <div>
+                        <input type="text" name={{ "task" + i|string }} id={{ 'task' + i|string + '-text' }} class="task-text" placeholder="untitled" value="{{ request.form.get('task' + i|string) }}">
+                    </div>
+                    {% else %}
+                    <div>
+                        <input type="text" name={{ "task" + i|string }} id={{ 'task' + i|string + '-text' }} class="task-text" placeholder="untitled" value="">
+                    </div>
+                    {% endif %}
                 {% endif %}
                 
                 {% if form_data %}
                 <input type="number" name={{ "timeLength" + i|string }} id={{ "time-length-" + i|string }} class="time-length" placeholder="minutes" min="1" max="60" value="{{ form_data.time_length }}">
                 {% else %}
-                <input type="number" name={{ "timeLength" + i|string }} id={{ "time-length-" + i|string }} class="time-length" placeholder="minutes" min="1" max="60" value="{{ request.form.timeLength }}">
+                    {% if request.form.get('timeLength' + i|string) != None %}
+                    <input type="number" name={{ "timeLength" + i|string }} id={{ "time-length-" + i|string }} class="time-length" placeholder="minutes" min="1" max="60" value="{{ request.form.get('timeLength' + i|string) }}">
+                    {% else %}
+                    <input type="number" name={{ "timeLength" + i|string }} id={{ "time-length-" + i|string }} class="time-length" placeholder="minutes" min="1" max="60" value="">
+                    {% endif %}
                 {% endif %}
                 
                 {% if form_data %}
@@ -102,9 +112,15 @@
                     <input type="number" name={{ "countoftask" + i|string}} id={{ "task" + i|string + "-number"}} class="task-count" placeholder="1" min="1" max="50" value="{{ form_data.count_of_tasks }}">
                 </div>
                 {% else %}
-                <div>
-                    <input type="number" name={{ "countoftask" + i|string}} id={{ "task" + i|string + "-number"}} class="task-count" placeholder="1" min="1" max="50" value="{{ request.form.numberoftask1 }}">
-                </div>
+                    {% if request.form.get('countoftask' + i|string) != None %}
+                    <div>
+                        <input type="number" name={{ "countoftask" + i|string}} id={{ "task" + i|string + "-number"}} class="task-count" placeholder="1" min="1" max="50" value="{{ request.form.get('countoftask' + i|string) }}">
+                    </div>
+                    {% else %}
+                    <div>
+                        <input type="number" name={{ "countoftask" + i|string}} id={{ "task" + i|string + "-number"}} class="task-count" placeholder="1" min="1" max="50" value="">
+                    </div>
+                    {% endif %}
                 {% endif %}
             </div>  
             {% if error['length-of-task'] and i==0 %}
