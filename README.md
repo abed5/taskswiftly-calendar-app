@@ -7,6 +7,7 @@ prototype-2.0
 # added features
 - multiple tasks
 - unscheduling tasks
+- POST response form fill
 
 # all features
 - List all available Calendars
@@ -31,3 +32,4 @@ prototype-2.0
 - form fill for GET request on index.html
 - multiple tasks
 - unscheduling tasks update
+- POST response form fill
