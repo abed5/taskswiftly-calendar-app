@@ -193,18 +193,18 @@ def unschedule_tasks():
         tasks = Todo.query.filter(Todo.general_id==group_id)
         service = cs.get_calendar_service()
         calendar_list = cf.all_calendars(service)
+        #[print(task.completed) for task in tasks]
         for task in tasks:
             if task.completed == 0:
                 event_id = task.event_id
                 calendar_name = task.calendar_name
-                calendar_id = [i['id'] for i in calendar_list if i['summary'] == calendar_name][0]
                 # Delete the event
                 try:
                     service.events().delete(
-                        calendarId=calendar_id,
+                        calendarId=calendar_name,
                         eventId=event_id,
                     ).execute()
-                except googleapiclient.errors.HttpError as err:
+                except googleapiclient.errors.HttpError:
                     #if err.resp.get('content-type', '').startswith('application/json'):
                     #    reason = json.loads(err.content).get('error').get('errors')[0].get('reason')
                     #return reason
