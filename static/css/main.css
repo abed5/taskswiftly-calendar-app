@@ -76,3 +76,11 @@ div.task {
     margin-top: 7px;
     margin-bottom: 7px;
 }
+
+#btns {
+    position: relative;
+}
+#schedule-btn {
+    position: absolute;
+    left: 50%;
+}

@@ -79,7 +79,7 @@
                     <h4 title="number of tasks">Count</h4>
                 </div>
             </div>
-            {% for i in range(5) %}
+            {% for i in range(10) %}
             <div class="task">
                 {% if form_tasks %}
                     {% if form_tasks[i] %}
@@ -145,14 +145,14 @@
             {% endfor %} 
             <br>
             <div>
-                {% if success_flag == 1 %}
+                {% if success_flag %}
                 <div class="success-text">Tasks scheduled successfuly</div>
                 {% endif %}
                 <br>
             </div>
             
-            <div class="schedule-btns">
-                <div><input type="submit" value="Schedule Tasks"></div>
+            <div class="btns">
+                <div class="schedule-btn"><input type="submit" value="Schedule Tasks"></div>
                 <div class="undo-btn"><a href="/unscheduletasks"><input type="button" value="Undo"></a></div>
             </div>
         </form>

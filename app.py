@@ -1,5 +1,5 @@
 from crypt import methods
-from flask import Flask, render_template, url_for, request, redirect
+from flask import Flask, render_template, url_for, request, redirect, session
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime, timedelta
 
@@ -9,7 +9,11 @@ import cal_setup as cs
 import schedule as sc
 import calendarlist_filter as cf
 
+
 app = Flask(__name__)
+
+app.secret_key = 'my_secret_key'
+
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test_9.db'
 db = SQLAlchemy(app)
 
@@ -160,10 +164,10 @@ def home():
                 db.session.commit()
             except:
                 return 'There was an issue updating your task'
-
-            all_tasks = Todo.query.all()[::-1]
-
-            return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks = all_tasks, success_flag=1, group_id = event_ids[0], selected_calendar = form_content['calendarname'], error=error)
+            
+            session['success_flag'] = 1
+            
+            return redirect('/')
         elif form_content['date'] == '' or form_content['startingTime'] =='' or task_ids == []:
             error = {}
             if form_content['startingTime'] == '':
@@ -176,6 +180,8 @@ def home():
             return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks=all_tasks, selected_calendar = form_content['calendarname'], error=error)
 
     else:
+        success_flag = session.get('success_flag', None)
+        session['success_flag'] = None
         service = cs.get_calendar_service()
         calendar_list = cf.all_calendars(service)
         primarycalendar = cf.primary_calendar(service)
@@ -187,7 +193,7 @@ def home():
             form_tasks = Form_tasks.query.filter(Form_tasks.general_id==form_general.id)
         except:
             pass
-        return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, form_general=form_general, form_tasks=form_tasks, error=error)
+        return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, form_general=form_general, form_tasks=form_tasks, success_flag=success_flag, error=error)
 
 @app.route('/unscheduletasks')
 def unschedule_tasks():
