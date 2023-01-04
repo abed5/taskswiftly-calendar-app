@@ -16,10 +16,6 @@ div.task {
     margin-left: 156px;
 }
 
-.schedule-btns{
-    display: flex;
-}
-
 #calendar-name {
     width: 160px;
 }
@@ -77,10 +73,15 @@ div.task {
     margin-bottom: 7px;
 }
 
-#btns {
-    position: relative;
+/*.form {
+    width: 50%;
+    margin: 0 25%;
+}*/
+
+.btns {
+    display: flex;
 }
-#schedule-btn {
-    position: absolute;
-    left: 50%;
+
+.schedule-btn {
+    margin: 0 20% 0 25%;
 }

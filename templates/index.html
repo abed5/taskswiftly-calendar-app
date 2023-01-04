@@ -9,7 +9,6 @@
 <div class="content" id="indexContent">
     <h1 style="text-align: center;">easy task on google calendar</h1>
     <div class="form" id="schedule-form">
-        <h2>Schedule</h2>
         <form action="/" method="POST">
             <div class="input 1">
                 <label for="calendar-name">Choose a calendar</label>
@@ -79,7 +78,7 @@
                     <h4 title="number of tasks">Count</h4>
                 </div>
             </div>
-            {% for i in range(10) %}
+            {% for i in range(7) %}
             <div class="task">
                 {% if form_tasks %}
                     {% if form_tasks[i] %}
@@ -144,13 +143,12 @@
             {% endif %}          
             {% endfor %} 
             <br>
+            {% if success_flag %}
             <div>
-                {% if success_flag %}
                 <div class="success-text">Tasks scheduled successfuly</div>
-                {% endif %}
                 <br>
             </div>
-            
+            {% endif %}
             <div class="btns">
                 <div class="schedule-btn"><input type="submit" value="Schedule Tasks"></div>
                 <div class="undo-btn"><a href="/unscheduletasks"><input type="button" value="Undo"></a></div>
