@@ -45,6 +45,8 @@ class Form_tasks(db.Model):
 @app.route('/', methods=["POST", "GET"])
 def home():
     error = None
+    form_general = None
+    form_tasks = None
     db.create_all()
     if request.method == 'POST':
         form_content = request.form
@@ -65,17 +67,20 @@ def home():
         
         general_id = Form_general.query.all()[-1].id
 
-        #iterating through task name in request.form
+        #iterating through tasks in request.form and storing id in all_task_ids if it has any entry and task_ids if timeLength is available
+        all_task_ids =[]
         task_ids = []
         for i in range(50):
             try:
-                if form_content['timeLength'+str(i)]:
-                    task_ids.append(str(i))
+                if form_content['task'+str(i)] or form_content['timeLength'+str(i)] or form_content['countoftask'+str(i)]:
+                    all_task_ids.append(str(i))
+                    if form_content['timeLength'+str(i)]:
+                        task_ids.append(str(i))
             except:
                 pass
 
         #storing tasks form data in Form_tasks data
-        for i in task_ids:
+        for i in all_task_ids:
             new_form_tasks = Form_tasks(
                 general_id = general_id, \
                 content = form_content['task'+i], \
@@ -177,12 +182,12 @@ def home():
         writablecalendars = cf.writer_owner_calendars(calendar_list)
         readercalendars = cf.reader_calendars(calendar_list)
         primary_and_writablecalendars = [primarycalendar] + [i for i in writablecalendars if i != primarycalendar]
-        all_tasks = Todo.query.all()[::-1]
         try:
-            form_data = Form.query.all()[-1]
+            form_general = Form_general.query.all()[-1]
+            form_tasks = Form_tasks.query.filter(Form_tasks.general_id==form_general.id)
         except:
-            form_data = None
-        return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks=all_tasks, form_data=form_data, error=error)
+            pass
+        return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, form_general=form_general, form_tasks=form_tasks, error=error)
 
 @app.route('/unscheduletasks')
 def unschedule_tasks():
