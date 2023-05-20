@@ -1,7 +1,8 @@
 from crypt import methods
-from flask import Flask, render_template, url_for, request, redirect, session
+from flask import Flask, render_template, url_for, request, redirect, session, flash
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime, timedelta
+from functools import wraps
 
 import googleapiclient, json
 
@@ -276,6 +277,8 @@ def login():
         if request.form['username'] != 'admin' or request.form['password'] != 'admin':
             error = 'Invalid credentials. Please try again.'
         else:
+            session['logged_in'] = True
+            flash('You were just logged in')
             return redirect(url_for('home'))
     return render_template('login.html', error=error)
 
