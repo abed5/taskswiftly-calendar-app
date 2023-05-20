@@ -58,7 +58,9 @@ class Form_tasks(db.Model):
     def __repr__(self):
         return '<Task %r>' % self.id
 
+# use decorators to link the function to the url
 @app.route('/', methods=["POST", "GET"])
+@login_required
 def home():
     error = None
     form_general = None
@@ -208,6 +210,7 @@ def home():
         return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, form_general=form_general, form_tasks=form_tasks, success_flag=success_flag, error=error)
 
 @app.route('/unscheduletasks')
+@login_required
 def unschedule_tasks():
     db.create_all()
     try:
@@ -243,6 +246,7 @@ def unschedule_tasks():
     return redirect('/')
 
 @app.route('/completetask/<int:id>')
+@login_required
 def complete_task(id):
     task = Todo.query.get_or_404(id)
     task.completed = 1
@@ -253,11 +257,13 @@ def complete_task(id):
     return redirect('/tasks')
 
 @app.route('/tasks')
+@login_required
 def tasks():
     all_tasks = Todo.query.all()[::-1]
     return render_template('tasks.html', tasks=all_tasks)
 
 @app.route('/archive')
+@login_required
 def archive():
     completed_tasks = Todo.query.filter(Todo.completed==1)[::-1]
     count = len(list(completed_tasks))
