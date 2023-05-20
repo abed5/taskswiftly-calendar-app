@@ -9,13 +9,15 @@ import cal_setup as cs
 import schedule as sc
 import calendarlist_filter as cf
 
-
+# create the application object
 app = Flask(__name__)
 
+# config
 app.secret_key = 'my_secret_key'
 
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test_9.db'
 db = SQLAlchemy(app)
+
 
 class Todo(db.Model):
     id = db.Column(db.Integer, primary_key=True)
