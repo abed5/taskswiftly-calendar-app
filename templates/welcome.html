@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/welcome.css')}}">
+    <title>taskswiftly</title>
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+</head>
+<body>
+    <div class="logo-company-name">
+        <div class="company-name">
+            taskswiftly
+        </div>
+    </div>
+    <div class="description">
+        easily and quickly schedule tasks on your google calendar
+    </div>
+    <div class="homepara">
+        <p>Click <a href="/">here</a> to go home.</p>
+    </div>
+    <div class="images">
+        <div>
+            <h3 style="text-align: center;">list your tasks</h3>
+            <img src = {{ url_for("static", filename="taskswiftly.png") }} alt="" class="image1">
+        </div>
+        <div>
+            <h3 style="text-align: center;">google calendar</h3>
+            <img src = {{ url_for("static", filename="googlecalendarschedule.jpg") }} alt="" class="image2">
+        </div>
+    </div>
+
+    <div class="feature-list">
+        <div>
+            <div class="title">Features</div>
+            <ul style="list-style-type:disc">
+                <li><div>Break down tasks into subtasks</div></li>
+                <li><div>Provide minimum information and let app take care of scheduling</div></li>
+                <li><div>Easily modify your schedule as you wish</div></li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="contact">
+        <div>Contact us</div>
+        <div>taskswiftly@gmail.com</div>
+    </div>
+    
+</body>
+</html>

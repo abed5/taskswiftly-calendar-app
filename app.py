@@ -282,6 +282,9 @@ def login():
             return redirect(url_for('home'))
     return render_template('login.html', error=error)
 
+@app.route('/welcome')
+def welcome():
+    return render_template('welcome.html')
 
 if __name__ == "__main__":
     app.run(debug=True)
