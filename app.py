@@ -282,6 +282,13 @@ def login():
             return redirect(url_for('home'))
     return render_template('login.html', error=error)
 
+@app.route('/logout')
+@login_required
+def logout():
+    session.pop('logged_in', None)
+    flash('You were just logged out')
+    return redirect(url_for('welcome'))
+
 @app.route('/welcome')
 def welcome():
     return render_template('welcome.html')
