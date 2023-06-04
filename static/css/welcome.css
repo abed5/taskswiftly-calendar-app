@@ -36,6 +36,11 @@
     font-size: 20px;
     text-align: center;
 }
+
+.message-flashed{
+    text-align: center;
+}
+
 .text-input{
     margin-left: 10px;
     margin-right: 10px;

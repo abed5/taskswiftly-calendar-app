@@ -20,6 +20,9 @@
     <div class="homepara">
         <p>Click <a href="/">here</a> to go home.</p>
     </div>
+    <div class="message-flashed">
+        {{ get_flashed_messages()[-1]}}
+    </div>
     <div class="images">
         <div>
             <h3 style="text-align: center;">list your tasks</h3>
