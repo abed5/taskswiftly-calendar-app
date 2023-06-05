@@ -19,6 +19,8 @@ app.secret_key = 'my_secret_key'
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test_9.db'
 db = SQLAlchemy(app)
 
+import models
+
 # login required decorator
 def login_required(f):
     @wraps(f)
@@ -30,34 +32,7 @@ def login_required(f):
             return redirect(url_for('login'))
     return wrap
 
-class Todo(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    event_id = db.Column(db.String(200))
-    general_id = db.Column(db.String(200))
-    content = db.Column(db.String(200), nullable=False)
-    scheduled = db.Column(db.Integer)
-    calendar_name = db.Column(db.String(200))
-    completed = db.Column(db.Integer)
-    time_length = db.Column(db.Integer)
-    def __repr__(self):
-        return '<Task %r>' % self.id
 
-class Form_general(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    calendar_name = db.Column(db.String(200))
-    date = db.Column(db.String(10))
-    starting_time = db.Column(db.String(10))
-    def __repr__(self):
-        return '<Task %r>' % self.id
-
-class Form_tasks(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    general_id = db.Column(db.Integer)
-    content = db.Column(db.String(200))
-    time_length = db.Column(db.String(10))
-    count_of_tasks = db.Column(db.String(10))
-    def __repr__(self):
-        return '<Task %r>' % self.id
 
 # use decorators to link the function to the url
 @app.route('/', methods=["POST", "GET"])
@@ -71,7 +46,7 @@ def home():
         form_content = request.form
 
         #storing general form data in Form_general table
-        new_form_general = Form_general(calendar_name=form_content['calendarname'],\
+        new_form_general = models.Form_general(calendar_name=form_content['calendarname'],\
                         date=form_content['date'],\
                         starting_time=form_content['startingTime']
             )
@@ -84,8 +59,8 @@ def home():
         except:
             return 'There was an issue commiting tasks to database'
         
-        general_id = Form_general.query.all()[-1].id
-
+        general_id = db.session.query(models.Form_general).all()[-1].id
+        
         #iterating through tasks in request.form and storing id in all_task_ids if it has any entry and task_ids if timeLength is available
         all_task_ids =[]
         task_ids = []
@@ -100,7 +75,7 @@ def home():
 
         #storing tasks form data in Form_tasks data
         for i in all_task_ids:
-            new_form_tasks = Form_tasks(
+            new_form_tasks = models.Form_tasks(
                 general_id = general_id, \
                 content = form_content['task'+i], \
                 time_length = form_content['timeLength'+i], \
@@ -168,7 +143,7 @@ def home():
                     content = i[0]
                     if content == '':
                         content = 'untitled'
-                    new_task = Todo(event_id = event_ids[counter], general_id = general_id, content = content, scheduled = 1, calendar_name = calendar_name, completed = 0, time_length=i[1])
+                    new_task = models.Todo(event_id = event_ids[counter], general_id = general_id, content = content, scheduled = 1, calendar_name = calendar_name, completed = 0, time_length=i[1])
                     try:
                         db.session.add(new_task)
                     except:
@@ -191,7 +166,7 @@ def home():
                 error['length-of-task'] = 'Please enter length of task in minutes'
             if form_content['date'] == '':
                 error['date'] = 'Please enter a date'
-            all_tasks = Todo.query.all()[::-1]
+            all_tasks = db.session.query(models.Todo).all()[::-1]
             return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, tasks=all_tasks, selected_calendar = form_content['calendarname'], error=error)
 
     else:
@@ -204,8 +179,8 @@ def home():
         readercalendars = cf.reader_calendars(calendar_list)
         primary_and_writablecalendars = [primarycalendar] + [i for i in writablecalendars if i != primarycalendar]
         try:
-            form_general = Form_general.query.all()[-1]
-            form_tasks = Form_tasks.query.filter(Form_tasks.general_id==form_general.id)
+            form_general = db.session.query(models.Form_general).all()[-1]
+            form_tasks = db.session.query(models.Form_tasks).filter(models.Form_tasks.general_id == form_general.id)
         except:
             pass
         return render_template('index.html', primary_and_writablecalendars = primary_and_writablecalendars, readercalendars=readercalendars, form_general=form_general, form_tasks=form_tasks, success_flag=success_flag, error=error)
@@ -249,7 +224,7 @@ def unschedule_tasks():
 @app.route('/completetask/<int:id>')
 @login_required
 def complete_task(id):
-    task = Todo.query.get_or_404(id)
+    task = db.session.query(models.Todo).get_or_404(id)
     task.completed = 1
     try:
         db.session.commit()
@@ -260,13 +235,13 @@ def complete_task(id):
 @app.route('/tasks')
 @login_required
 def tasks():
-    all_tasks = Todo.query.all()[::-1]
+    all_tasks = db.session.query(models.Todo).all()[::-1]
     return render_template('tasks.html', tasks=all_tasks)
 
 @app.route('/archive')
 @login_required
 def archive():
-    completed_tasks = Todo.query.filter(Todo.completed==1)[::-1]
+    completed_tasks = db.session.query(models.Todo).filter(models.Todo.completed==1)[::-1]
     count = len(list(completed_tasks))
     return render_template('archive.html', tasks=completed_tasks, count=count)
 
