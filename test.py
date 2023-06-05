@@ -42,14 +42,14 @@ class FlaskTestCase(unittest.TestCase):
     # Ensure logout behaves correctly
     def test_logout(self):
         # an isolated app that we can use to send requests and then test responses
-        tester = app.test_client(self)
-        tester.post(
-            '/login', 
-            data=dict(username='admin', password='admin'), 
-            follow_redirects=True
-        )
-        response = tester.get('/logout', follow_redirects=True)
-        self.assertIn(b'You were just logged out', response.data)
+        with app.test_client(self) as tester:
+            tester.post(
+                '/login', 
+                data=dict(username='admin', password='admin'), 
+                follow_redirects=True
+            )
+            response = tester.get('/logout', follow_redirects=True)
+            self.assertIn(b'You were just logged out', response.data)
      
     # Ensure that the main page requires login
     def test_main_route_requires_login(self):
