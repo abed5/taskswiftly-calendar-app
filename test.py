@@ -73,7 +73,7 @@ class FlaskTestCase(unittest.TestCase):
                 '/login', 
                 data=dict(username='admin', password='admin'), 
                 follow_redirects=True)
-            self.assertTrue(b'write essay draft' in response.data)
+            self.assertTrue(b'task 1' in response.data)
 
 if __name__ == '__main__':
     unittest.main()
