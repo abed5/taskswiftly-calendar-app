@@ -4,6 +4,8 @@ from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime, timedelta
 from functools import wraps
 
+import os
+
 import googleapiclient, json
 
 import cal_setup as cs
@@ -14,9 +16,8 @@ import calendarlist_filter as cf
 app = Flask(__name__)
 
 # config
-app.secret_key = 'my_secret_key'
+app.config.from_object(os.environ['APP_SETTINGS'])
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test_9.db'
 db = SQLAlchemy(app)
 
 import models
@@ -269,4 +270,4 @@ def welcome():
     return render_template('welcome.html')
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run()
