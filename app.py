@@ -190,9 +190,9 @@ def home():
 def unschedule_tasks():
     db.create_all()
     try:
-        last_task = Todo.query.filter(Todo.scheduled==1)[-1]
+        last_task = db.session.query(models.Todo).filter(models.Todo.scheduled==1)[-1]
         group_id = last_task.general_id
-        tasks = Todo.query.filter(Todo.general_id==group_id)
+        tasks = db.session.query(models.Todo).filter(models.Todo.general_id==group_id)
         service = cs.get_calendar_service()
         calendar_list = cf.all_calendars(service)
         #[print(task.completed) for task in tasks]
