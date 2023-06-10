@@ -17,6 +17,7 @@ class Form_general(db.Model):
     calendar_name = db.Column(db.String(200))
     date = db.Column(db.String(10))
     starting_time = db.Column(db.String(10))
+    user_id = db.Column(db.Integer)
     def __repr__(self):
         return '<Task %r>' % self.id
 
@@ -31,12 +32,11 @@ class Form_tasks(db.Model):
 
 class User(db.Model):
     __tablename__ = "users"
-    
+
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String, nullable=False)
     email = db.Column(db.String, nullable=False)
     password = db.Column(db.String, nullable=False)
-    general_id =db.Column(db.Integer)
 
     def __init__(self, name, email, password):
         self.name = name
