@@ -1,4 +1,4 @@
-from app import db
+from app import db, bcrypt
 
 class Todo(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -28,3 +28,20 @@ class Form_tasks(db.Model):
     count_of_tasks = db.Column(db.String(10))
     def __repr__(self):
         return '<Task %r>' % self.id
+
+class User(db.Model):
+    __tablename__ = "users"
+    
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String, nullable=False)
+    email = db.Column(db.String, nullable=False)
+    password = db.Column(db.String, nullable=False)
+    general_id =db.Column(db.Integer)
+
+    def __init__(self, name, email, password):
+        self.name = name
+        self.email = email
+        self.password = bcrypt.generate_password_hash(password)
+
+        def __repr__(self):
+            return '<name {}'.format(self.name)

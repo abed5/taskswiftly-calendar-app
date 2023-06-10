@@ -1,6 +1,8 @@
 from crypt import methods
 from flask import Flask, render_template, url_for, request, redirect, session, flash
 from flask_sqlalchemy import SQLAlchemy
+from flask_bcrypt import Bcrypt
+
 from datetime import datetime, timedelta
 from functools import wraps
 
@@ -14,6 +16,7 @@ import calendarlist_filter as cf
 
 # create the application object
 app = Flask(__name__)
+bcrypt = Bcrypt(app)
 
 # config
 app.config.from_object(os.environ['APP_SETTINGS'])
