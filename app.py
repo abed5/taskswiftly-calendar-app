@@ -3,6 +3,8 @@ from flask import Flask, render_template, url_for, request, redirect, session, f
 from flask_sqlalchemy import SQLAlchemy
 from flask_bcrypt import Bcrypt
 
+from form import LoginForm
+
 from datetime import datetime, timedelta
 from functools import wraps
 
@@ -252,14 +254,20 @@ def archive():
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     error = None
+    form = LoginForm(request.form)
     if request.method == 'POST':
-        if request.form['username'] != 'admin' or request.form['password'] != 'admin':
-            error = 'Invalid credentials. Please try again.'
-        else:
-            session['logged_in'] = True
-            flash('You were just logged in')
-            return redirect(url_for('home'))
-    return render_template('login.html', error=error)
+        if form.validate_on_submit():
+            user = db.session.query(models.User).filter_by(name=request.form['username']).first()
+            if user is not None and bcrypt.check_password_hash(
+                user.password, request.form['password']
+                ):
+                session['logged_in'] = True
+                flash('You were just logged in')
+                return redirect(url_for('home'))
+            else:
+                error = 'Invalid Credentials. Please try again.'
+                return render_template('login.html', form=form, error=error)
+    return render_template('login.html', form=form, error=error)
 
 @app.route('/logout')
 @login_required
