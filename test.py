@@ -1,10 +1,10 @@
 from app import app
 import unittest
 import tracemalloc
+import re
 tracemalloc.start()
 
 class FlaskTestCase(unittest.TestCase):
-
     # Ensure that flask was set up correctly
     def test_index(self):
         # an isolated app that we can use to send requests and then test responses
@@ -23,6 +23,8 @@ class FlaskTestCase(unittest.TestCase):
     def test_correct_login(self):
         # an isolated app that we can use to send requests and then test responses
         with app.test_client() as tester:
+            #login_page = tester.get('/login')
+            #csrf_token = re.search(r'<input id="csrf_token" name="csrf_token" type="hidden" value="(.*)">', login_page.data.decode('utf-8')).group(1)
             response = tester.post(
                 '/login', 
                 data=dict(username='admin', password='admin'), 
@@ -37,7 +39,7 @@ class FlaskTestCase(unittest.TestCase):
             '/login', 
             data=dict(username='a', password='a'), 
             follow_redirects=True)
-        self.assertTrue(b'Invalid credentials. Please try again.' in response.data)
+        self.assertTrue(b'Invalid Credentials. Please try again.' in response.data)
     
     # Ensure logout behaves correctly
     def test_logout(self):
@@ -74,7 +76,7 @@ class FlaskTestCase(unittest.TestCase):
                 data=dict(username='admin', password='admin'), 
                 follow_redirects=True)
             self.assertTrue(b'task 1' in response.data)
-
+   
 if __name__ == '__main__':
     unittest.main()
 

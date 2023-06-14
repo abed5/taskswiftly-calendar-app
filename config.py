@@ -7,6 +7,8 @@ class BaseConfig(object):
 
 class DevelopmentConfig(BaseConfig):
     DEBUG = True
+    WTF_CSRF_ENABLED = False
 
 class ProductionConfig(BaseConfig):
     DEBUG = False
+    WTF_CSRF_ENABLED = True

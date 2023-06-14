@@ -267,6 +267,8 @@ def login():
             else:
                 error = 'Invalid Credentials. Please try again.'
                 return render_template('login.html', form=form, error=error)
+        else:
+            return 'invalidate on submit'
     return render_template('login.html', form=form, error=error)
 
 @app.route('/logout')
