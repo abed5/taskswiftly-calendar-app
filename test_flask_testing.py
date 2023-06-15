@@ -16,12 +16,13 @@ class BaseTestCase(TestCase):
         return app
 
     def setUp(self):
+        db.drop_all()
         create_users(app, db, User)
         create_records(app, db, Form_general, Form_tasks, Todo)
     
     def tearDown(self):
         db.session.remove()
-        db.drop_all()
+        
 
 class FlaskTestCase(BaseTestCase):
 
@@ -53,7 +54,6 @@ class FlaskTestCase(BaseTestCase):
             '/login', 
             data=dict(username='a', password='a'), 
             follow_redirects=True)
-        print(response.data)
         self.assertTrue(b'Invalid Credentials. Please try again.' in response.data)
     
     # Ensure logout behaves correctly
@@ -71,12 +71,12 @@ class FlaskTestCase(BaseTestCase):
     def test_main_route_requires_login(self):
         # an isolated app that we can use to send requests and then test responses
         response = self.client.get('/', follow_redirects=True)
-        self.assertTrue(b'You need to login first' in response.data)
+        self.assertTrue(b'Please log in to access this page.' in response.data)
    
     # Ensure that the logout route requires user to be logged in
     def test_logout_route_requres_logged_in(self):
         response = self.client.get('/logout', follow_redirects=True)
-        self.assertIn(b'You need to login first.', response.data)
+        self.assertIn(b'Please log in to access this page.', response.data)
 
   
     # Ensure that posts show up on the main page
@@ -86,7 +86,7 @@ class FlaskTestCase(BaseTestCase):
             '/login', 
             data=dict(username='admin', password='admin'), 
             follow_redirects=True)
-        self.assertTrue(b'task 1' in response.data)
+        self.assertTrue(b'task_ 1' in response.data)
 
 if __name__ == '__main__':
     unittest.main()
