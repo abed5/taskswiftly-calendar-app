@@ -3,9 +3,9 @@ from flask import Flask, render_template, url_for, request, redirect, session, f
 from flask_sqlalchemy import SQLAlchemy
 from flask_bcrypt import Bcrypt
 
-from flask_login import LoginManager, login_user, login_required, logout_user
+from flask_login import LoginManager, login_user, login_required, logout_user, current_user
 
-from form import LoginForm
+from form import LoginForm, RegisterForm
 
 from datetime import datetime, timedelta
 from functools import wraps
@@ -44,6 +44,7 @@ login_manager.login_view = "login"
 def load(user_id):
     return db.session.query(models.User).filter(models.User.id == int(user_id)).first()
 
+
 # use decorators to link the function to the url
 @app.route('/', methods=["POST", "GET"])
 @login_required
@@ -58,7 +59,8 @@ def home():
         #storing general form data in Form_general table
         new_form_general = models.Form_general(calendar_name=form_content['calendarname'],\
                         date=form_content['date'],\
-                        starting_time=form_content['startingTime']
+                        starting_time=form_content['startingTime'],
+                        user_id = current_user.get_id()
             )
         try:
             db.session.add(new_form_general)
@@ -189,7 +191,7 @@ def home():
         readercalendars = cf.reader_calendars(calendar_list)
         primary_and_writablecalendars = [primarycalendar] + [i for i in writablecalendars if i != primarycalendar]
         try:
-            form_general = db.session.query(models.Form_general).all()[-1]
+            form_general = db.session.query(models.Form_general).filter_by(user_id = current_user.get_id()).all()[-1]
             form_tasks = db.session.query(models.Form_tasks).filter(models.Form_tasks.general_id == form_general.id)
         except:
             pass
@@ -286,5 +288,19 @@ def logout():
 def welcome():
     return render_template('welcome.html')
 
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    form = RegisterForm()
+    if form.validate_on_submit():
+        user = models.User(
+            name=form.username.data,
+            email=form.email.data,
+            password=form.password.data
+        )
+        db.session.add(user)
+        db.session.commit()
+        login_user(user)
+        return redirect(url_for('home'))
+    return render_template('register.html', form=form)
 if __name__ == "__main__":
     app.run()

@@ -16,12 +16,13 @@ class BaseTestCase(TestCase):
         return app
 
     def setUp(self):
-        db.drop_all()
+        
         create_users(app, db, User)
         create_records(app, db, Form_general, Form_tasks, Todo)
     
     def tearDown(self):
         db.session.remove()
+        db.drop_all()
         
 
 class FlaskTestCase(BaseTestCase):
