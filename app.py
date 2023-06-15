@@ -3,6 +3,8 @@ from flask import Flask, render_template, url_for, request, redirect, session, f
 from flask_sqlalchemy import SQLAlchemy
 from flask_bcrypt import Bcrypt
 
+from flask_login import LoginManager, login_user, login_required, logout_user
+
 from form import LoginForm
 
 from datetime import datetime, timedelta
@@ -20,6 +22,11 @@ import calendarlist_filter as cf
 app = Flask(__name__)
 bcrypt = Bcrypt(app)
 
+# create an instance of LoginManager
+login_manager = LoginManager()
+# registering login_manager with app
+login_manager.init_app(app)
+
 # config
 app.config.from_object(os.environ['APP_SETTINGS'])
 
@@ -27,18 +34,15 @@ db = SQLAlchemy(app)
 
 import models
 
-# login required decorator
-def login_required(f):
-    @wraps(f)
-    def wrap(*args, **kwargs):
-        if 'logged_in' in session:
-            return f(*args, **kwargs)
-        else:
-            flash('You need to login first.')
-            return redirect(url_for('login'))
-    return wrap
+#defining a login view that handles out user authentication
+login_manager.login_view = "login"
 
-
+# this decorator registers the load function with flask login
+# after a user logs in, we grab user info from postgres based on user id and then we store data in session cookie
+# i.e th function loads user from the database and stores the info in the session
+@login_manager.user_loader
+def load(user_id):
+    return db.session.query(models.User).filter(models.User.id == int(user_id)).first()
 
 # use decorators to link the function to the url
 @app.route('/', methods=["POST", "GET"])
@@ -261,7 +265,7 @@ def login():
             if user is not None and bcrypt.check_password_hash(
                 user.password, request.form['password']
                 ):
-                session['logged_in'] = True
+                login_user(user)
                 flash('You were just logged in')
                 return redirect(url_for('home'))
             else:
@@ -274,7 +278,7 @@ def login():
 @app.route('/logout')
 @login_required
 def logout():
-    session.pop('logged_in', None)
+    logout_user()
     flash('You were just logged out')
     return redirect(url_for('welcome'))
 
