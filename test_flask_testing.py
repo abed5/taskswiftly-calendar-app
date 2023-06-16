@@ -5,7 +5,7 @@ import tracemalloc
 from db_create import create_records
 from db_create_users import create_users
 from models import User, Form_general, Form_tasks, Todo
-
+from flask_login import current_user
 #tracemalloc.start()
 
 class BaseTestCase(TestCase):
@@ -88,6 +88,33 @@ class FlaskTestCase(BaseTestCase):
             data=dict(username='admin', password='admin'), 
             follow_redirects=True)
         self.assertTrue(b'task_ 1' in response.data)
+
+    # Ensure user can register
+    def test_user_registration(self):
+        # an isolated app that we can use to send requests and then test responses
+        
+        response = self.client.post(
+            '/register', 
+            data=dict(  
+                username='admin', 
+                email='adm@a.c' ,
+                password='admin1',
+                confirm='admin1'
+                ), 
+                follow_redirects=True
+                                    )
+        self.assertTrue(b'Choose a calendar' in response.data)
+        self.assertTrue(current_user.name == 'admin')
+        self.assertTrue(current_user.is_active() == True)
+
+    def test_get_by_id(self):
+        # Ensure id is correct for the current/logged in user
+        with self.client:
+            self.client.post('/login', data=dict(
+                username='admin', password='admin'
+            ), follow_redirects=True)
+            self.assertTrue(current_user.id == 2)
+            self.assertFalse(current_user.id == 20)
 
 if __name__ == '__main__':
     unittest.main()
