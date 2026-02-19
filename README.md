@@ -1,4 +1,3 @@
-```markdown
 # taskswiftly
 
 *A Flask-powered to-do list to Google Calendar scheduler*
