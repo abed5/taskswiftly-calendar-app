@@ -3,6 +3,8 @@ from flask import Flask, render_template, url_for, request, redirect, session, f
 from flask_sqlalchemy import SQLAlchemy
 from flask_bcrypt import Bcrypt
 
+from sqlalchemy.exc import IntegrityError
+
 from flask_login import LoginManager, login_user, login_required, logout_user, current_user
 
 from form import LoginForm, RegisterForm
@@ -17,6 +19,7 @@ import googleapiclient, json
 import cal_setup as cs
 import schedule as sc
 import calendarlist_filter as cf
+
 
 # create the application object
 app = Flask(__name__)
@@ -290,15 +293,21 @@ def welcome():
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
-    form = RegisterForm()
+    form = RegisterForm(models, app=app)
     if form.validate_on_submit():
         user = models.User(
             name=form.username.data,
             email=form.email.data,
             password=form.password.data
         )
-        db.session.add(user)
-        db.session.commit()
+        try:
+            db.session.add(user)
+            db.session.commit()
+        except IntegrityError:
+            #print(e.__class__.__name__)
+            return 'Username already exists. Please choose a different one.'
+        except:
+            return 'There was an error with your registration.'
         login_user(user)
         return redirect(url_for('home'))
     return render_template('register.html', form=form)

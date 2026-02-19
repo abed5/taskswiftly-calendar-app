@@ -38,6 +38,9 @@
       {% for message in get_flashed_messages() %}
         {{ message }}
       {% endfor %}
+      <div>
+        New User? Register <a href="{{ url_for('register') }}">here</a>
+      </div>
     </div>
   </body>
 </html>

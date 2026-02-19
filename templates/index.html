@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
 
 {% block head %}
-<title>Task Scheduler</title>
+<title>taskswiftly</title>
 <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
 {% endblock %}
 
 {% block body %}
 <div class="content" id="indexContent">
-    <h1 style="text-align: left;">swiftly schedule your google calendar</h1>
+    <h1 style="text-align: left;">quickly schedule your calendar</h1>
     <div class="form" id="schedule-form">
         <form action="/" method="POST">
             <div class="input 1">
@@ -159,4 +159,4 @@
 {% endblock %}
 {% block script %}
     <script src="{{url_for('static', filename='app.js')}}"></script>
-{% endblock %}
+{% endblock %}  as
