@@ -1,50 +1,162 @@
 {% extends 'base.html' %}
 
 {% block head %}
-<title>Task Scheduler</title>
+<title>taskswiftly</title>
+<link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
 {% endblock %}
 
 {% block body %}
-<div class="content">
-    <h1 style="text-align: center;">Automating Google Calendar</h1>
-
-    <div class="form">
+<div class="content" id="indexContent">
+    <h1 style="text-align: left;">quickly schedule your calendar</h1>
+    <div class="form" id="schedule-form">
         <form action="/" method="POST">
-            <label for="calendar-name">Choose a calendar</label>
-            <select name="calendar-name" id="calendar-name">
-                {% for calendar in calendar_list['items'] %}
-                    <option>{{ calendar['summary'] }}</option>
-                {% endfor %}
-            </select>
+            <div class="input 1">
+                <label for="calendar-name">Choose a calendar</label>
+                {% if form_general %}
+                <select name="calendarname" id="calendar-name">
+                    {% for calendar in primary_and_writablecalendars %}
+                        {% if calendar == form_general.calendar_name %}
+                            <option selected>{{ calendar }}</option>
+                        {% else %}
+                            <option>{{ calendar }}</option>
+                        {% endif %}
+                    {% endfor %}
+                    {% for calendar in readercalendars %}
+                        <option disabled>{{ calendar }}</option>
+                    {% endfor %}
+                </select>
+                {% else %}
+                <select name="calendarname" id="calendar-name">
+                    {% for calendar in primary_and_writablecalendars %}
+                        {% if calendar == selected_calendar %}
+                            <option selected>{{ calendar }}</option>
+                        {% else %}
+                            <option>{{ calendar }}</option>
+                        {% endif %}
+                    {% endfor %}
+                    {% for calendar in readercalendars %}
+                        <option disabled>{{ calendar }}</option>
+                    {% endfor %}
+                </select>
+                {% endif %}
+            </div>
+            
+            <div class="input 2">
+                <label for="date">Date</label>
+                {% if form_general %}
+                <input type="date" id="date" name="date" value="{{ form_general.date }}">
+                {% else %}
+                <input type="date" id="date" name="date" value="{{ request.form.date }}">
+                {% endif %}
+                <button type="button" id='datePicker' onclick="datePickerToday()">Today</button>
+                {% if error['date'] %}
+                    <p class="error-warning">{{ error['date'] }}</p>
+                {% endif %}
+            </div>
+            
+            <div class="input 4">
+                <label for="starting-time">Starting time</label>
+                {% if form_general %}
+                <input type="time" name="startingTime" id="starting-time" value="{{ form_general.starting_time }}">
+                {% else %}
+                <input type="time" name="startingTime" id="starting-time" value="{{ request.form.startingTime }}">
+                {% endif %}
+                <button type="button" id="startingTimePicker" onclick="startingTimePickerNow()">Now</button>
+                {% if error['starting-time'] %}
+                    <p class="error-warning">{{ error['starting-time'] }}</p>
+                {% endif %}
+            </div>
+            
+            <div id="task-title">
+                <div id="task-title-1">
+                    <h4>Task</h4>
+                </div>
+                <div id="task-title-2">
+                    <h4 title="length of task in minutes">Length</h4>
+                </div>
+                <div id="task-title-3">
+                    <h4 title="number of tasks">Count</h4>
+                </div>
+            </div>
+            {% for i in range(7) %}
+            <div class="task">
+                {% if form_tasks %}
+                    {% if form_tasks[i] %}
+                    <div>
+                        <input type="text" name= {{ "task" + i|string }} id= {{ 'task' + i|string + '-text' }} class="task-text" placeholder="untitled" value="{{ form_tasks[i].content }}">
+                    </div>
+                    {% else %}
+                    <div>
+                        <input type="text" name= {{ "task" + i|string }} id= {{ 'task' + i|string + '-text' }} class="task-text" placeholder="untitled" value="">
+                    </div>
+                    {% endif %}
+                {% else %}
+                    {% if request.form.get('task' + i|string) != None %}
+                    <div>
+                        <input type="text" name={{ "task" + i|string }} id={{ 'task' + i|string + '-text' }} class="task-text" placeholder="untitled" value="{{ request.form.get('task' + i|string) }}">
+                    </div>
+                    {% else %}
+                    <div>
+                        <input type="text" name={{ "task" + i|string }} id={{ 'task' + i|string + '-text' }} class="task-text" placeholder="untitled" value="">
+                    </div>
+                    {% endif %}
+                {% endif %}
+                
+                {% if form_tasks %}
+                    {% if form_tasks[i] %}
+                    <input type="number" name={{ "timeLength" + i|string }} id={{ "time-length-" + i|string }} class="time-length" placeholder="minutes" min="1" max="60" value="{{ form_tasks[i].time_length }}">
+                    {% else %}
+                    <input type="number" name={{ "timeLength" + i|string }} id={{ "time-length-" + i|string }} class="time-length" placeholder="minutes" min="1" max="60" value="">
+                    {% endif %}
+                {% else %}
+                    {% if request.form.get('timeLength' + i|string) != None %}
+                    <input type="number" name={{ "timeLength" + i|string }} id={{ "time-length-" + i|string }} class="time-length" placeholder="minutes" min="1" max="60" value="{{ request.form.get('timeLength' + i|string) }}">
+                    {% else %}
+                    <input type="number" name={{ "timeLength" + i|string }} id={{ "time-length-" + i|string }} class="time-length" placeholder="minutes" min="1" max="60" value="">
+                    {% endif %}
+                {% endif %}
+                
+                {% if form_tasks %}
+                    {% if form_tasks[i] %}
+                    <div>
+                        <input type="number" name={{ "countoftask" + i|string}} id={{ "task" + i|string + "-number"}} class="task-count" placeholder="1" min="1" max="50" value="{{ form_tasks[i].count_of_tasks }}">
+                    </div>
+                    {% else %}
+                    <div>
+                        <input type="number" name={{ "countoftask" + i|string}} id={{ "task" + i|string + "-number"}} class="task-count" placeholder="1" min="1" max="50" value="">
+                    </div>
+                    {% endif %}
+                {% else %}
+                    {% if request.form.get('countoftask' + i|string) != None %}
+                    <div>
+                        <input type="number" name={{ "countoftask" + i|string}} id={{ "task" + i|string + "-number"}} class="task-count" placeholder="1" min="1" max="50" value="{{ request.form.get('countoftask' + i|string) }}">
+                    </div>
+                    {% else %}
+                    <div>
+                        <input type="number" name={{ "countoftask" + i|string}} id={{ "task" + i|string + "-number"}} class="task-count" placeholder="1" min="1" max="50" value="">
+                    </div>
+                    {% endif %}
+                {% endif %}
+            </div>  
+            {% if error['length-of-task'] and i==0 %}
+                 <p class="error-warning length">{{ error['length-of-task'] }}</p>
+            {% endif %}          
+            {% endfor %} 
             <br>
-            <label for="date">Date</label>
-            <input type="text" value="Today" disabled>
-            <br>
-            <label for="time-length">Time length of task</label>
-            <input type="number" name="time-length" id="time-length" placeholder="minutes" min="1" max="60">
-            <br>
-            <label for="starting-time">Starting time</label>
-            <input type="time" name="starting-time" id="starting-time">
-            <br>
-            <h2>Task</h2>
-            <ol style="list-style-type:none;" name="list-of-tasks" id="list-of-tasks">
-                <li><input type="text" name="task1"></li>
-            </ol>
-            <br>
-            <input type="submit" value="Schedule Task">
+            {% if success_flag %}
+            <div>
+                <div class="success-text">Tasks scheduled successfuly</div>
+                <br>
+            </div>
+            {% endif %}
+            <div class="btns">
+                <div class="schedule-btn"><input type="submit" value="Schedule Tasks"></div>
+                <div class="undo-btn"><a href="/unscheduletasks"><input type="button" value="Undo"></a></div>
+            </div>
         </form>
     </div>
-
-
-
-
-
-
-
-
-
 </div>
-
-
-
 {% endblock %}
+{% block script %}
+    <script src="{{url_for('static', filename='app.js')}}"></script>
+{% endblock %}  as

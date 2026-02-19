@@ -9,6 +9,10 @@
         {% block head %}{% endblock %}
     </head>
     <body>
+        <header>
+            {% include "_navigation.html" %}
+        </header>
         {% block body %}{% endblock %}
     </body>
+    {% block script %}{% endblock %}
 </html>

@@ -1,0 +1,87 @@
+.success-text {
+    color: green;
+}
+
+div.task {
+    display: flex;
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+.error-warning {
+    color: red;
+}
+
+.error-warning.length {
+    margin-left: 156px;
+}
+
+#calendar-name {
+    width: 160px;
+}
+
+.todo-list-item {
+    display: flex;
+}
+
+#task-title {
+    display: flex;
+}
+
+#task-title-1 {
+    width: 156px;
+}
+
+#task-title-2 {
+    margin-left: 40px;
+    width: 70px;
+}
+
+#task-title-3 {
+    margin-left: 40px;
+}
+
+.task-text {
+    width: 150px;
+}
+
+.time-length {
+    margin-left: 40px;
+    width: 70px;
+}
+
+.task-count {
+    margin-left: 40px;
+    width: 32px;
+}
+
+.logo-company-name {
+    display: flex;
+}
+
+.company-name {
+    margin-top: auto;
+    margin-bottom: auto;
+}
+
+.undo-btn {
+    margin-left: 25px;
+}
+
+.input{
+    margin-top: 7px;
+    margin-bottom: 7px;
+}
+
+/*.form {
+    width: 50%;
+    margin: 0 25%;
+}*/
+
+.btns {
+    display: flex;
+}
+
+.schedule-btn {
+    margin: 0 0 0 100px;
+}
